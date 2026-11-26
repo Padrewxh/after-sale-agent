@@ -26,3 +26,6 @@ eval_report*.json
 .vscode/
 .DS_Store
 Thumbs.db
+
+# 助手本地记录（不属于项目代码，别推到公开仓库）
+.workbuddy/
