@@ -1,0 +1,28 @@
+# 虚拟环境（绝对不要提交，几百 MB）
+.venv/
+venv/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 本地配置与密钥
+.env
+.env.local
+
+# 本地数据库与生成产物
+*.db
+*.db-journal
+*.sqlite3
+data/*.db
+eval_report*.json
+
+# 编辑器 / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

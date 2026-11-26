@@ -1,0 +1,9 @@
+# Day1 只装「能跑起来」需要的包，保持安装快、成功率
+# RAG / 向量库 / 评测相关依赖等对应模块开工时再加（见 Week0 任务表）
+fastapi>=0.115,<1.0
+uvicorn>=0.32
+pydantic>=2.9,<3.0
+pydantic-settings>=2.6
+httpx>=0.27
+python-dotenv>=1.0
+openai>=1.54

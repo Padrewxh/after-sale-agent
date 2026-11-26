@@ -1,0 +1,12 @@
+# Day1 只有 api + SQLite 挂载。
+# qdrant / postgres 等 RAG 和部署阶段真需要时再加，不要提前把复杂度堆上来。
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

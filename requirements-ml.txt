@@ -1,0 +1,7 @@
+# Week1 开始（写 LLM 调用 / RAG）再装，Day1 不要装，numpy 在 Windows 上可能很慢。
+-r requirements.txt
+
+openai>=1.40,<2          # OpenAI 兼容接口，DeepSeek / Qwen 都用它
+jieba>=0.42,<1           # 中文分词，BM25 要用
+rank-bm25>=0.2.2,<1      # 关键词检索那一半
+numpy>=1.26,<3           # 向量相似度
