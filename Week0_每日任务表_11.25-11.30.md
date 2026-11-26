@@ -41,10 +41,10 @@
 | 1.8 | 建 `NOTES.md` | 10min | 今天先写标题 + 一行"Day1 环境搭建"，以后每天追加 |
 
 ### 验收（今晚必须全绿）
-- [ ] `uvicorn app.main:app --reload` 启动无报错
-- [ ] `curl localhost:8000/healthz` 返回 `{"ok":true}`
-- [ ] `sqlite3 data/app.db ".tables"` 输出 7 张表
-- [ ] `.env` 没被提交（`git status` 里看不到）
+- [x] `uvicorn app.main:app --reload` 启动无报错
+- [x] `curl localhost:8000/healthz` 返回 `{"ok":true}`
+- [x] `sqlite3 data/app.db ".tables"` 输出 7 张表
+- [x] `.env` 没被提交（`git status` 里看不到）
 - [ ] GitHub 上有第一个 commit
 
 ### 卡点与降级

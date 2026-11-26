@@ -28,10 +28,20 @@ class Settings(BaseSettings):
     # 数据库
     db_path: Path = BASE_DIR / "data" / "after_sale.db"
 
-    # 大模型（OpenAI 兼容）
-    llm_base_url: str = "https://api.openai.com/v1"
-    llm_api_key: str = ""
-    llm_model: str = "gpt-4o-mini"
+    # 大模型（OpenAI 兼容协议；换供应商只改这三行）
+    # 默认值 = 我实际在用的服务，避免别人 clone 后没配 .env 时去敲 OpenAI 拿到 401
+    llm_base_url: str = "https://api.deepseek.com/v1"
+    llm_api_key: str = ""                  # 密钥只从 .env 读，绝不写默认值
+    llm_model: str = "deepseek-flash"       # .env 里可以覆盖成 deepseek-flash / reasoner
+    llm_timeout_s: float = 30.0
+    llm_max_retries: int = 2               # 首次 1 次 + 重试 2 次 = 最多 3 次尝试
+
+    # 单价（元 / 千 token）。官方价按"元/百万 token"标，这里已经除以 1000 换算好。
+    # 取**高峰时段、缓存未命中**的价格 —— 故意按最贵的情况算，得到一个成本上界；
+    #   空闲时段这两个数减半；缓存命中的输入价几乎为 0（便宜 50 倍）。
+    #   所以：晚上跑评测的实际花费 = 这里算出来的约一半。
+    llm_price_in_per_1k: float = 0.002     # 高峰未命中输入：2 元/百万
+    llm_price_out_per_1k: float = 0.008    # 高峰输出：8 元/百万
 
     # ---- 策略参数：都是设计阶段的假设值，Day2 起用真实数据校准 ----
     max_steps: int = 6                     # Agent 单轮最多几步
