@@ -7,15 +7,6 @@
 - 每次调用都记录 prompt_tokens / completion_tokens / cost_cny / latency_ms
 - 失败重试 2 次，指数退避（1s, 2s）
 - 所有调用只走这一个入口，禁止业务代码里直接 import openai
-
-═══ 分工 ═══
-传输层（发 HTTP 请求）我已经写好了，那是 boilerplate，不值得你花时间。
-剩下 5 处【你填】是判断，不是打字：
-  1 max_tokens 给多少           → 你已经被它坑过一次（半截 JSON）
-  2 怎么从响应里取内容           → tool_calls 可能是 None
-  3 token 怎么算成钱            → 面试 A7
-  4 日志要记什么                → 明天的你看得懂吗
-  5 重试怎么做、哪些错误不该重试  → 面试 A3
 """
 
 from __future__ import annotations
@@ -71,14 +62,12 @@ class LLMClient:
     ) -> LLMResult:
         timeout = timeout or settings.llm_timeout_s
 
-        # ══【你填 1】输出上限 ═══════════════════════════════════
-        # 线索：你的模型是推理型，思考 token 也算在里面（实测 160/167 是思考）。
-        # 太大：模型可能絮叨、响应变慢；太小：JSON 被截断（你已经见过一次）。
-        # 填一个整数，并想清楚为什么是这个数。
+        # max_tokens 是上限，不是预扣：设 1024 只生成 250 个 token 就只按 250 收钱。
+        # 所以"给大一点会更贵"是误解，成本由实际输出决定。
+        # 截断是正确性 bug，成本只是钱：宁可多花 0.001 元，也别让评测里出现答非所问。
+        # 实测单轮最长 509（含 409 思考 token），留 2 倍余量应对接记忆后的多轮。
         max_tokens = 1024
-        #max_tokens 是上限，不是预扣。设 1024 只生成 250 个 token，就只按 250 收钱。所以“给大一点会变贵”是误解——真正的成本由实际输出决定。
-        # 截断是正确性 bug，成本只是钱。你宁可多花 0.001 元，也不要让评测里出现“模型答非所问”，因为后者会污染你的准确率数字，而准确率是你简历上唯一的硬指标。
-        # 留 2 倍余量应对多轮。上面测的是单轮；接了记忆之后，输入里带历史，模型思考会更长。509 × 2 ≈ 1024。
+
         payload: dict[str, Any] = {
             "model": self.model,
             "messages": messages,
@@ -86,7 +75,7 @@ class LLMClient:
             "max_tokens": max_tokens,
         }
         if tools:
-            # OpenAI function calling 的标准格式，D3 才会用到。现在知道有这回事就行。
+            # OpenAI function calling 标准格式，D3 才用得上。
             payload["tools"] = tools
 
         headers = {
@@ -95,36 +84,67 @@ class LLMClient:
         }
 
         started = time.perf_counter()
+        max_attempts = settings.llm_max_retries + 1     # 首次 1 次 + 重试 2 次
+        resp: httpx.Response | None = None
+        last_error: Exception | None = None
 
-        # ── 传输层：这段是我写的 boilerplate，不用改 ──────────────
-        async with httpx.AsyncClient(timeout=timeout) as client:
-            resp = await client.post(self.url, headers=headers, json=payload)
+        # ── 重试循环 ──────────────────────────────────────────
+        # 判断依据不是"是不是 200"，而是"重试能不能修好"：
+        #   429（限流）、5xx（对方服务端问题）、网络异常/超时 → 换个时间再试可能就好了
+        #   401 / 400 / 404（key、参数、路径） → 我们的问题，重试 100 次也是同一个错
+        for attempt in range(1, max_attempts + 1):
+            try:
+                async with httpx.AsyncClient(timeout=timeout) as client:
+                    resp = await client.post(self.url, headers=headers, json=payload)
+            except httpx.HTTPError as exc:
+                # 网络层异常：TimeoutException / ConnectError 都在这条分支里
+                last_error = exc
+                logger.warning(
+                    "llm 网络异常 attempt=%d/%d type=%s",
+                    attempt, max_attempts, exc.__class__.__name__,
+                )
+            else:
+                if resp.status_code == 200:
+                    break
+                last_error = LLMError(
+                    f"HTTP {resp.status_code}: {resp.text[:300]}", resp.status_code
+                )
+                if resp.status_code != 429 and resp.status_code < 500:
+                    raise last_error          # 4xx（除 429）：立刻抛，不浪费退避时间
+                logger.warning(
+                    "llm 可重试错误 attempt=%d/%d status=%d",
+                    attempt, max_attempts, resp.status_code,
+                )
+
+            if attempt < max_attempts:
+                # 指数退避 1s、2s：对方限流时还猛敲只会让限流更久
+                await asyncio.sleep(2 ** (attempt - 1))
+        else:
+            # for-else：循环跑完都没 break，说明所有尝试都失败了
+            raise LLMError(f"重试 {max_attempts} 次仍失败：{last_error}") from last_error
 
         latency_ms = (time.perf_counter() - started) * 1000
-
-        if resp.status_code != 200:
-            # 先用最直白的处理跑通；【你填 5】再决定哪些错误该重试
-            raise LLMError(
-                f"HTTP {resp.status_code}: {resp.text[:300]}", resp.status_code
-            )
-
         data = resp.json()
 
-        # ══【你填 2】解析 ═══════════════════════════════════════
-        # 结构（想确认就 print 一下）：
-        #   data["choices"][0]["message"]["content"]        → 文本，可能是 None
-        #   data["choices"][0]["message"].get("tool_calls") → 可能是 None，不是 []
-        # 要求：没内容时 content 给 ""，tool_calls 给 []。别让 None 流到下游。
-        content = ...
-        tool_calls = ...
+        # ── 解析 ──────────────────────────────────────────────
+        # 三个 or 兜底分别防三件事：
+        #   choices 为空（被内容过滤/服务端异常）→ 别让 [0] 抛 IndexError
+        #   content 是 None（模型只返回了 tool_calls）→ 统一成 ""
+        #   tool_calls 是 None（正常文本回答）→ 统一成 []，下游直接 for 循环不会炸
+        message = (data.get("choices") or [{}])[0].get("message") or {}
+        content = message.get("content") or ""
+        tool_calls = message.get("tool_calls") or []
 
-        # ══【你填 3】计量与成本 ═════════════════════════════════
-        # data["usage"] 里有 prompt_tokens / completion_tokens
-        # cost = prompt_tokens/1000*self.price_in + completion_tokens/1000*self.price_out
-        # 单价是"元/千 token"，按"元/百万"算会差 1000 倍。
-        prompt_tokens = 0
-        completion_tokens = 0
-        cost_cny = 0.0
+        # ── 计量与成本 ────────────────────────────────────────
+        # 单价是"元/千 token"，所以除以 1000；按百万算会差 1000 倍。
+        # completion_tokens 已包含推理模型的思考 token，所以思考是按输出价付钱的。
+        usage = data.get("usage") or {}
+        prompt_tokens = int(usage.get("prompt_tokens") or 0)
+        completion_tokens = int(usage.get("completion_tokens") or 0)
+        cost_cny = (
+            prompt_tokens / 1000 * self.price_in
+            + completion_tokens / 1000 * self.price_out
+        )
 
         result = LLMResult(
             content=content,
@@ -133,14 +153,18 @@ class LLMClient:
             completion_tokens=completion_tokens,
             cost_cny=cost_cny,
             latency_ms=latency_ms,
-            attempts=1,
+            attempts=attempt,
             raw=data,
         )
 
-        # ══【你填 4】一行结构化日志 ═════════════════════════════
-        # 要求：只看这一行就能回答"花多少、多快、几次尝试"。
-        # 用 logger.info("...%s...", 值) 的占位符写法，别用 f-string。
-        pass
+        # ── 一条日志回答三个问题 ──────────────────────────────
+        # 花多少（cost）、多快（latency）、有没有重试（attempts）。
+        # 用 %s 占位符而不是 f-string：日志级别没开时不会做字符串拼接。
+        logger.info(
+            "llm | model=%s tokens=%d+%d cost=%.6f latency=%.0fms attempts=%d",
+            self.model, prompt_tokens, completion_tokens,
+            cost_cny, latency_ms, attempt,
+        )
 
         return result
 
