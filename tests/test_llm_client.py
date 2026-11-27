@@ -60,3 +60,36 @@ async def test_bad_key_raises_not_retries():
     with pytest.raises(LLMError):
         await bad.chat([{"role": "user", "content": "hi"}], timeout=10.0)
     assert time.perf_counter() - started < 2.0, "401 不该重试，检查你的重试条件"
+
+
+@pytest.mark.asyncio
+async def test_retries_on_500_then_succeeds(monkeypatch):
+    """模拟服务端连续两次 500、第三次 200：验证重试真的发生，attempts 记录真实次数。
+
+    这条是"重试有没有写对"的靶子。它用假的 post 替换真请求，不花钱、不用网。
+    """
+    import httpx
+
+    from app.llm.client import LLMClient
+
+    calls = {"n": 0}
+
+    async def fake_post(self, url, **kwargs):  # noqa: ANN001, ANN002
+        calls["n"] += 1
+        if calls["n"] < 3:
+            return httpx.Response(500, text='{"error":"boom"}')
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": "ok"}}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+            },
+        )
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", fake_post)
+
+    result = await LLMClient().chat([{"role": "user", "content": "hi"}])
+
+    assert calls["n"] == 3, f"应该请求 3 次，实际 {calls['n']} 次（可能没重试，或重试太多）"
+    assert result.attempts == 3, "attempts 要记录真实尝试次数，不能写死 1"
+    assert result.content == "ok"

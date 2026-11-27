@@ -85,6 +85,25 @@
 
 ---
 
+## 重试与异常（Day3 自测三题｜2026-11-27）
+
+> 这是整理稿。明天花 5 分钟**不看原文**改成你自己的话——改不动的地方，就是还没懂的地方。
+
+**Q1｜429 要重试、401 不重试，凭什么分？**
+A：不看"谁的责任"，看**这次失败是不是暂态的**。429 是限流、5xx 是对方服务端抖动，等几秒可能就恢复 → 指数退避重试；401/400/404 是确定性错误（key 错、参数错、地址错），重试一百次结果一样，只会白等 3 秒 → 立刻抛。
+易错点：按"谁的问题"分会分错——429 恰恰是你自己请求太快引起的。
+
+**Q2｜第 3 次尝试失败还会 sleep 吗？哪一行保证的？**
+A：不会。`if attempt < max_attempts:` 挡住最后一次。有它最坏多等 3 秒（1+2）；没它要多等 7 秒（1+2+4）——多出的 4 秒没有任何意义，只是让用户干等。
+
+**Q3｜`except httpx.HTTPError` 抓得到 TimeoutException 吗？为什么抓父类？**
+A：抓得到。继承链：TimeoutException → TransportError → RequestError → HTTPError。
+抓父类的理由是**处理方式一样**：超时、连不上、读中断都属于"网络抖了一下"，都该重试；只抓 TimeoutException 会漏掉 ConnectError。
+边界：抓父类 ≠ `except Exception`。后者会把 KeyError / TypeError 这类自己的 bug 一起吞掉，重试只是在掩盖问题。
+追问陷阱：`HTTPStatusError` 也是 HTTPError 的子类，所以如果图省事用 `resp.raise_for_status()`，404 会被当成网络错误去重试。这就是这里手判 `status_code`、不用 raise_for_status 的原因。
+
+---
+
 ## 面试必被追问的 5 个问题（提前攒答案，别看空）
 
 - [ ] 为什么自己写循环而不用 LangGraph？什么时候会换？（D4 写完后立刻答，别等面试）
