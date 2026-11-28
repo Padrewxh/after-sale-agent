@@ -7,14 +7,47 @@
 - 最多 settings.max_steps(6) 步
 - 步数超限 -> 带已有信息生成答案，并标记 incomplete=True
 - 每一步都写 trace（工具名、参数、观察、异常、耗时）
-- 工具失败且已重试过 -> 注入提示让模型换策略，禁止重复同一调用
+- 工具失败 -> 注入提示让模型换策略，禁止重复同一调用
 - 命中 escalate_to_human -> 立即返回 escalated=True
+
+═══ 分工：循环骨架我写好了，三处判断留给你 ═══
+【填空 1】工具结果怎么回灌给模型（Function Calling 的核心）
+【填空 2】什么条件下收口结束
+【填空 3】步数用完了怎么办（最容易做错的一处）
+背景知识：OpenAI function calling 的消息流是
+    user → assistant(带 tool_calls) → tool(带 tool_call_id) → assistant(最终答案)
+漏掉中间任何一环，模型都会认为"我还没拿到工具结果"，然后重复调用同一个工具。
 """
 
 from __future__ import annotations
 
+import json
+import logging
+import time
 from dataclasses import dataclass, field
 from typing import Any
+
+from app.config import settings
+from app.core.router import Intent, classify
+from app.llm.client import chat
+from app.tools import registry
+
+logger = logging.getLogger(__name__)
+
+# Agent 的系统提示词：比分类提示词更重要的是"什么时候停"和"查不到别编"
+AGENT_SYSTEM = """你是电商售后客服助手，可以调用工具查询真实订单数据。
+
+# 工作方式
+- 先判断需要什么信息，再决定调哪个工具。不要凭印象回答订单、物流、金额这类事实问题。
+- 工具返回 found=false 或 error 时，如实告知用户没查到，绝不要编造订单号、物流单号、金额。
+- 同一个工具、同样的参数不要重复调用超过一次；换一种方式或直接询问用户。
+- 拿到足够信息就给出简洁回答，不要为了多调工具而调工具。
+
+# 回答要求
+- 中文，口语化，不超过 120 字。
+- 涉及具体事实时，把订单号/状态/物流原文带上，方便用户核对。
+- 解决不了就说明原因，并建议转人工。
+"""
 
 
 @dataclass
@@ -41,5 +74,149 @@ class AgentResult:
 
 
 async def run(session_id: str, user_msg: str) -> AgentResult:
-    """Day2 实现：循环骨架照 §5 抄，但每个分支的取舍自己写注释说明。"""
-    raise NotImplementedError("Day2 实现：ReAct 循环")
+    started = time.perf_counter()
+
+    # ① 先分类：低置信度或明确要人工 → 不进入工具循环，直接转人工
+    intent: Intent = await classify(user_msg)
+    if intent.label == "handoff" or intent.confidence < settings.handoff_confidence_threshold:
+        return AgentResult(
+            session_id=session_id,
+            reply="这个问题我需要请人工客服来帮您处理，已经为您登记。",
+            intent=intent,
+            escalated=True,
+            latency_ms=(time.perf_counter() - started) * 1000,
+        )
+
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": AGENT_SYSTEM},
+        {"role": "user", "content": user_msg},
+    ]
+    steps: list[Step] = []
+    reply = ""
+    incomplete = False
+    total_prompt_tokens = 0
+    total_completion_tokens = 0
+    total_cost = 0.0
+    step = 0
+
+    while step < settings.max_steps:
+        step += 1
+        resp = await chat(messages, tools=registry.schemas(), temperature=0.2)
+        total_prompt_tokens += resp.prompt_tokens
+        total_completion_tokens += resp.completion_tokens
+        total_cost += resp.cost_cny
+
+        # 有工具调用：执行 → 把结果回灌 → 继续下一轮
+        if resp.tool_calls:
+            call = resp.tool_calls[0]        # 今天只处理第一个，多余的丢弃
+            name = call["function"]["name"]
+            raw_args = call["function"].get("arguments") or "{}"
+            try:
+                args = json.loads(raw_args)
+            except json.JSONDecodeError:
+                args = {}
+
+            # 这一条必须补上：告诉模型"你刚才要求调工具了"，
+            # 否则下一轮的 tool 消息没有对应的 assistant 消息，接口会报错。
+            # 注意：这里只回填 [call]（我们真正执行的那一个），不是 resp.tool_calls。
+            # 因为接口要求"每个 tool_call_id 都必须有一条 tool 消息回应"，
+            # 模型一次要 2 个而我们只执行 1 个时，直接传 resp.tool_calls 会 400。
+            # （更完整的做法是把所有 tool_calls 都执行掉，明天可优化）
+            assistant_msg: dict[str, Any] = {
+                "role": "assistant",
+                "content": resp.content or "",
+                "tool_calls": [call],
+            }
+            if resp.reasoning_content:
+                # 推理型模型（deepseek-flash）要求把思考内容原样带回，否则下一轮 400
+                assistant_msg["reasoning_content"] = resp.reasoning_content
+            messages.append(assistant_msg)
+
+            call_started = time.perf_counter()
+            result = await registry.call(name, args)
+            call_ms = (time.perf_counter() - call_started) * 1000
+
+            # ══════════════════════════════════════════════════════
+            # 【填空 1】把工具结果回灌给模型
+            # 要求：追加一条 role="tool" 的消息，包含
+            #   - tool_call_id：必须等于 call["id"]，模型靠它把结果和请求对上
+            #   - content：字符串（不能直接塞 dict）
+            #     建议塞 result["brief"]，因为它是给人/模型读的摘要；
+            #     需要完整数据时再 json.dumps(result["data"])
+            # 想清楚：如果只塞 data 不塞 error，模型怎么知道刚才失败了？
+            # ══════════════════════════════════════════════════════
+            # 成功：给模型读摘要；失败：明确告诉它失败原因和下一步该干什么
+            if result.get("ok"):
+                tool_content = result.get("brief") or "调用成功，但没有返回内容"
+            else:
+                tool_content = (
+                    f"调用失败：{result.get('error')}。"
+                    f"请换一种方式，或如实告知用户暂时查不到。"
+                )
+
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": call.get("id", ""),
+                    "content": tool_content,
+                }
+            )
+            # ← 删掉这行，写你的
+            steps.append(
+                Step(
+                    step=step,
+                    tool=name,
+                    args=args,
+                    observation=str(result.get("brief"))[:300],
+                    error=None if result.get("ok") else str(result.get("error"))[:200],
+                    latency_ms=round(call_ms, 1),
+                )
+            )
+            logger.info("agent step=%d tool=%s ok=%s %.0fms", step, name, result.get("ok"), call_ms)
+            continue
+
+        # ══════════════════════════════════════════════════════════
+        # 【填空 2】收口条件
+        # 提示：走到这里说明模型这次没要求调工具 —— 那它的 content 是什么？
+        # 要做的：把 resp.content 存进 reply，然后跳出循环。
+        # 想清楚：如果 content 是空字符串（模型什么都没说），要不要当成功？
+        # ══════════════════════════════════════════════════════════
+        # 走到这里说明模型没要求调工具 —— content 就是最终答案
+        reply = (resp.content or "").strip()
+        break
+
+    # ══════════════════════════════════════════════════════════════
+    # 【填空 3】步数用完了还没收口
+    # 这是最容易做错的一处。三种做法，选一个并说明理由：
+    #   a) reply = "抱歉，我暂时无法处理" —— 最省事，也最没用
+    #   b) 把 steps 里已经查到的东西拼成回答 + "这个问题需要人工进一步处理"
+    #   c) 再调一次模型，不给 tools，强制它总结
+    # 提示：用户已经等了几十秒，你手里可能已经有物流信息了，别把它扔掉。
+    # ══════════════════════════════════════════════════════════════
+    if not reply:
+        incomplete = True
+        found = [s for s in steps if s.error is None and s.observation]
+        if found:
+            known = "；".join(s.observation for s in found[:2])
+            reply = (
+                f"我这边查到的是：{known}。"
+                f"剩下这部分需要人工同事进一步确认，已经为您登记。"
+            )
+        else:
+            reply = "这个我暂时没能查到原因，已经为您登记，请稍等人工客服跟进。"
+               # ← 写你的
+
+    return AgentResult(
+        session_id=session_id,
+        reply=reply,
+        intent=intent,
+        steps=steps,
+        incomplete=incomplete,
+        usage={
+            "prompt_tokens": total_prompt_tokens,
+            "completion_tokens": total_completion_tokens,
+            "cost_cny": round(total_cost, 6),
+            "steps": step,
+        },
+        latency_ms=(time.perf_counter() - started) * 1000,
+    )

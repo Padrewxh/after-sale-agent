@@ -1,0 +1,1062 @@
+[
+  {
+    "order_id": "SO20261018001",
+    "user_id": "u_1001",
+    "phone": "13940011001",
+    "amount": 5998.0,
+    "status": "paid",
+    "created_at": "2026-10-18 07:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-MON-009",
+        "title": "27 英寸 4K 显示器",
+        "qty": 2,
+        "price": 2999.0
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261125002",
+    "user_id": "u_1002",
+    "phone": "15040021002",
+    "amount": 5998.0,
+    "status": "paid",
+    "created_at": "2026-11-25 10:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-MON-009",
+        "title": "27 英寸 4K 显示器",
+        "qty": 2,
+        "price": 2999.0
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261012003",
+    "user_id": "u_1003",
+    "phone": "15140031003",
+    "amount": 7364.01,
+    "status": "paid",
+    "created_at": "2026-10-12 14:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-MON-009",
+        "title": "27 英寸 4K 显示器",
+        "qty": 2,
+        "price": 2012.18
+      },
+      {
+        "sku": "SKU-PAD-010",
+        "title": "平板电脑 11 英寸",
+        "qty": 1,
+        "price": 2761.39
+      },
+      {
+        "sku": "SKU-KBD-003",
+        "title": "机械键盘 87 键",
+        "qty": 1,
+        "price": 578.26
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261110004",
+    "user_id": "u_1004",
+    "phone": "15240041004",
+    "amount": 1007.94,
+    "status": "paid",
+    "created_at": "2026-11-10 06:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-HDD-006",
+        "title": "移动固态硬盘 1TB",
+        "qty": 2,
+        "price": 503.97
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261120005",
+    "user_id": "u_1005",
+    "phone": "15740051005",
+    "amount": 3266.57,
+    "status": "paid",
+    "created_at": "2026-11-20 23:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-PAD-010",
+        "title": "平板电脑 11 英寸",
+        "qty": 1,
+        "price": 2719.01
+      },
+      {
+        "sku": "SKU-CAM-008",
+        "title": "1080P 网络摄像头",
+        "qty": 2,
+        "price": 273.78
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261121006",
+    "user_id": "u_1006",
+    "phone": "15840061006",
+    "amount": 7138.99,
+    "status": "paid",
+    "created_at": "2026-11-21 17:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-PAD-010",
+        "title": "平板电脑 11 英寸",
+        "qty": 1,
+        "price": 4643.9
+      },
+      {
+        "sku": "SKU-PAD-010",
+        "title": "平板电脑 11 英寸",
+        "qty": 1,
+        "price": 2495.09
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261124007",
+    "user_id": "u_1007",
+    "phone": "15940071007",
+    "amount": 48.56,
+    "status": "paid",
+    "created_at": "2026-11-24 13:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-CBL-005",
+        "title": "Type-C 快充线 1.5m",
+        "qty": 1,
+        "price": 48.56
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261003008",
+    "user_id": "u_1008",
+    "phone": "18240081008",
+    "amount": 479.67,
+    "status": "paid",
+    "created_at": "2026-10-03 07:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-CBL-005",
+        "title": "Type-C 快充线 1.5m",
+        "qty": 1,
+        "price": 32.6
+      },
+      {
+        "sku": "SKU-KBD-003",
+        "title": "机械键盘 87 键",
+        "qty": 1,
+        "price": 447.07
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261016009",
+    "user_id": "u_1009",
+    "phone": "18340091009",
+    "amount": 2956.43,
+    "status": "paid",
+    "created_at": "2026-10-16 02:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-PWR-002",
+        "title": "20000mAh 充电宝",
+        "qty": 1,
+        "price": 186.46
+      },
+      {
+        "sku": "SKU-MON-009",
+        "title": "27 英寸 4K 显示器",
+        "qty": 1,
+        "price": 2538.52
+      },
+      {
+        "sku": "SKU-CAM-008",
+        "title": "1080P 网络摄像头",
+        "qty": 1,
+        "price": 231.45
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261015010",
+    "user_id": "u_1010",
+    "phone": "13840101010",
+    "amount": 60.09,
+    "status": "paid",
+    "created_at": "2026-10-15 00:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-CSE-004",
+        "title": "手机保护壳",
+        "qty": 1,
+        "price": 60.09
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261102011",
+    "user_id": "u_1011",
+    "phone": "13940111011",
+    "amount": 64.66,
+    "status": "shipped",
+    "created_at": "2026-11-02 02:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-CSE-004",
+        "title": "手机保护壳",
+        "qty": 1,
+        "price": 64.66
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261113012",
+    "user_id": "u_1012",
+    "phone": "15040121012",
+    "amount": 3372.31,
+    "status": "shipped",
+    "created_at": "2026-11-13 14:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-WCH-007",
+        "title": "智能手表 S2",
+        "qty": 2,
+        "price": 1483.68
+      },
+      {
+        "sku": "SKU-KBD-003",
+        "title": "机械键盘 87 键",
+        "qty": 1,
+        "price": 404.95
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261010013",
+    "user_id": "u_1013",
+    "phone": "15140131013",
+    "amount": 3722.77,
+    "status": "shipped",
+    "created_at": "2026-10-10 17:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-CBL-005",
+        "title": "Type-C 快充线 1.5m",
+        "qty": 2,
+        "price": 41.41
+      },
+      {
+        "sku": "SKU-PAD-010",
+        "title": "平板电脑 11 英寸",
+        "qty": 1,
+        "price": 3137.14
+      },
+      {
+        "sku": "SKU-KBD-003",
+        "title": "机械键盘 87 键",
+        "qty": 1,
+        "price": 502.81
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261010014",
+    "user_id": "u_1014",
+    "phone": "15240141014",
+    "amount": 1099.96,
+    "status": "shipped",
+    "created_at": "2026-10-10 09:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-KBD-003",
+        "title": "机械键盘 87 键",
+        "qty": 2,
+        "price": 549.98
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261020015",
+    "user_id": "u_1015",
+    "phone": "15740151015",
+    "amount": 4116.18,
+    "status": "shipped",
+    "created_at": "2026-10-20 08:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-WCH-007",
+        "title": "智能手表 S2",
+        "qty": 2,
+        "price": 1194.89
+      },
+      {
+        "sku": "SKU-MON-009",
+        "title": "27 英寸 4K 显示器",
+        "qty": 1,
+        "price": 1726.4
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261014016",
+    "user_id": "u_1016",
+    "phone": "15840161016",
+    "amount": 2575.49,
+    "status": "shipped",
+    "created_at": "2026-10-14 11:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-MON-009",
+        "title": "27 英寸 4K 显示器",
+        "qty": 1,
+        "price": 2575.49
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261120017",
+    "user_id": "u_1017",
+    "phone": "15940171017",
+    "amount": 3074.83,
+    "status": "shipped",
+    "created_at": "2026-11-20 01:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-KBD-003",
+        "title": "机械键盘 87 键",
+        "qty": 1,
+        "price": 480.49
+      },
+      {
+        "sku": "SKU-MON-009",
+        "title": "27 英寸 4K 显示器",
+        "qty": 1,
+        "price": 2594.34
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261002018",
+    "user_id": "u_1018",
+    "phone": "18240181018",
+    "amount": 3128.75,
+    "status": "shipped",
+    "created_at": "2026-10-02 14:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-MON-009",
+        "title": "27 英寸 4K 显示器",
+        "qty": 1,
+        "price": 2334.25
+      },
+      {
+        "sku": "SKU-HDD-006",
+        "title": "移动固态硬盘 1TB",
+        "qty": 1,
+        "price": 794.5
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261020019",
+    "user_id": "u_1019",
+    "phone": "18340191019",
+    "amount": 303.49,
+    "status": "shipped",
+    "created_at": "2026-10-20 00:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-EAR-001",
+        "title": "无线蓝牙耳机 Pro",
+        "qty": 1,
+        "price": 277.31
+      },
+      {
+        "sku": "SKU-CBL-005",
+        "title": "Type-C 快充线 1.5m",
+        "qty": 1,
+        "price": 26.18
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261001020",
+    "user_id": "u_1000",
+    "phone": "13840001000",
+    "amount": 206.11,
+    "status": "shipped",
+    "created_at": "2026-10-01 16:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-PWR-002",
+        "title": "20000mAh 充电宝",
+        "qty": 1,
+        "price": 206.11
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261009021",
+    "user_id": "u_1001",
+    "phone": "13940011001",
+    "amount": 562.9,
+    "status": "in_transit",
+    "created_at": "2026-10-09 17:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-KBD-003",
+        "title": "机械键盘 87 键",
+        "qty": 1,
+        "price": 562.9
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261110022",
+    "user_id": "u_1002",
+    "phone": "15040021002",
+    "amount": 2338.13,
+    "status": "in_transit",
+    "created_at": "2026-11-10 18:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-WCH-007",
+        "title": "智能手表 S2",
+        "qty": 1,
+        "price": 1563.36
+      },
+      {
+        "sku": "SKU-CBL-005",
+        "title": "Type-C 快充线 1.5m",
+        "qty": 1,
+        "price": 30.97
+      },
+      {
+        "sku": "SKU-CAM-008",
+        "title": "1080P 网络摄像头",
+        "qty": 2,
+        "price": 371.9
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261120023",
+    "user_id": "u_1003",
+    "phone": "15140031003",
+    "amount": 143.09,
+    "status": "in_transit",
+    "created_at": "2026-11-20 03:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-PWR-002",
+        "title": "20000mAh 充电宝",
+        "qty": 1,
+        "price": 143.09
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261021024",
+    "user_id": "u_1004",
+    "phone": "15240041004",
+    "amount": 202.25,
+    "status": "in_transit",
+    "created_at": "2026-10-21 03:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-PWR-002",
+        "title": "20000mAh 充电宝",
+        "qty": 1,
+        "price": 202.25
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261113025",
+    "user_id": "u_1005",
+    "phone": "15740051005",
+    "amount": 490.18,
+    "status": "in_transit",
+    "created_at": "2026-11-13 08:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-HDD-006",
+        "title": "移动固态硬盘 1TB",
+        "qty": 1,
+        "price": 490.18
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261109026",
+    "user_id": "u_1006",
+    "phone": "15840061006",
+    "amount": 208.38,
+    "status": "in_transit",
+    "created_at": "2026-11-09 13:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-CSE-004",
+        "title": "手机保护壳",
+        "qty": 2,
+        "price": 45.96
+      },
+      {
+        "sku": "SKU-CSE-004",
+        "title": "手机保护壳",
+        "qty": 2,
+        "price": 58.23
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261115027",
+    "user_id": "u_1007",
+    "phone": "15940071007",
+    "amount": 1906.6,
+    "status": "in_transit",
+    "created_at": "2026-11-15 07:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-WCH-007",
+        "title": "智能手表 S2",
+        "qty": 2,
+        "price": 953.3
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261028028",
+    "user_id": "u_1008",
+    "phone": "18240081008",
+    "amount": 98.7,
+    "status": "in_transit",
+    "created_at": "2026-10-28 11:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-PWR-002",
+        "title": "20000mAh 充电宝",
+        "qty": 1,
+        "price": 98.7
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261007029",
+    "user_id": "u_1009",
+    "phone": "18340091009",
+    "amount": 57.02,
+    "status": "in_transit",
+    "created_at": "2026-10-07 07:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-CSE-004",
+        "title": "手机保护壳",
+        "qty": 2,
+        "price": 28.51
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261118030",
+    "user_id": "u_1010",
+    "phone": "13840101010",
+    "amount": 32.88,
+    "status": "in_transit",
+    "created_at": "2026-11-18 21:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-CBL-005",
+        "title": "Type-C 快充线 1.5m",
+        "qty": 1,
+        "price": 32.88
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261029031",
+    "user_id": "u_1011",
+    "phone": "13940111011",
+    "amount": 655.5,
+    "status": "delivered",
+    "created_at": "2026-10-29 17:00:00",
+    "delivered_at": "2026-10-30 17:00:00",
+    "items": [
+      {
+        "sku": "SKU-EAR-001",
+        "title": "无线蓝牙耳机 Pro",
+        "qty": 1,
+        "price": 655.5
+      }
+    ]
+  },
+  {
+    "order_id": "SO20260929032",
+    "user_id": "u_1012",
+    "phone": "15040121012",
+    "amount": 1084.64,
+    "status": "delivered",
+    "created_at": "2026-09-29 03:00:00",
+    "delivered_at": "2026-10-03 03:00:00",
+    "items": [
+      {
+        "sku": "SKU-WCH-007",
+        "title": "智能手表 S2",
+        "qty": 1,
+        "price": 1084.64
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261001033",
+    "user_id": "u_1013",
+    "phone": "15140131013",
+    "amount": 1202.32,
+    "status": "delivered",
+    "created_at": "2026-10-01 09:00:00",
+    "delivered_at": "2026-10-04 09:00:00",
+    "items": [
+      {
+        "sku": "SKU-WCH-007",
+        "title": "智能手表 S2",
+        "qty": 2,
+        "price": 601.16
+      }
+    ]
+  },
+  {
+    "order_id": "SO20260928034",
+    "user_id": "u_1014",
+    "phone": "15240141014",
+    "amount": 2966.14,
+    "status": "delivered",
+    "created_at": "2026-09-28 20:00:00",
+    "delivered_at": "2026-09-29 20:00:00",
+    "items": [
+      {
+        "sku": "SKU-WCH-007",
+        "title": "智能手表 S2",
+        "qty": 2,
+        "price": 1295.59
+      },
+      {
+        "sku": "SKU-KBD-003",
+        "title": "机械键盘 87 键",
+        "qty": 1,
+        "price": 374.96
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261020035",
+    "user_id": "u_1015",
+    "phone": "15740151015",
+    "amount": 2202.05,
+    "status": "delivered",
+    "created_at": "2026-10-20 11:00:00",
+    "delivered_at": "2026-10-22 11:00:00",
+    "items": [
+      {
+        "sku": "SKU-EAR-001",
+        "title": "无线蓝牙耳机 Pro",
+        "qty": 1,
+        "price": 722.58
+      },
+      {
+        "sku": "SKU-EAR-001",
+        "title": "无线蓝牙耳机 Pro",
+        "qty": 1,
+        "price": 607.92
+      },
+      {
+        "sku": "SKU-EAR-001",
+        "title": "无线蓝牙耳机 Pro",
+        "qty": 1,
+        "price": 871.55
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261122036",
+    "user_id": "u_1016",
+    "phone": "15840161016",
+    "amount": 39.19,
+    "status": "delivered",
+    "created_at": "2026-11-22 15:00:00",
+    "delivered_at": "2026-11-27 15:00:00",
+    "items": [
+      {
+        "sku": "SKU-CSE-004",
+        "title": "手机保护壳",
+        "qty": 1,
+        "price": 39.19
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261020037",
+    "user_id": "u_1017",
+    "phone": "15940171017",
+    "amount": 213.49,
+    "status": "delivered",
+    "created_at": "2026-10-20 09:00:00",
+    "delivered_at": "2026-10-23 09:00:00",
+    "items": [
+      {
+        "sku": "SKU-PWR-002",
+        "title": "20000mAh 充电宝",
+        "qty": 1,
+        "price": 156.08
+      },
+      {
+        "sku": "SKU-CBL-005",
+        "title": "Type-C 快充线 1.5m",
+        "qty": 1,
+        "price": 25.13
+      },
+      {
+        "sku": "SKU-CSE-004",
+        "title": "手机保护壳",
+        "qty": 1,
+        "price": 32.28
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261029038",
+    "user_id": "u_1018",
+    "phone": "18240181018",
+    "amount": 519.8,
+    "status": "delivered",
+    "created_at": "2026-10-29 00:00:00",
+    "delivered_at": "2026-10-30 00:00:00",
+    "items": [
+      {
+        "sku": "SKU-EAR-001",
+        "title": "无线蓝牙耳机 Pro",
+        "qty": 1,
+        "price": 519.8
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261024039",
+    "user_id": "u_1019",
+    "phone": "18340191019",
+    "amount": 276.38,
+    "status": "delivered",
+    "created_at": "2026-10-24 04:00:00",
+    "delivered_at": "2026-10-29 04:00:00",
+    "items": [
+      {
+        "sku": "SKU-CBL-005",
+        "title": "Type-C 快充线 1.5m",
+        "qty": 1,
+        "price": 22.97
+      },
+      {
+        "sku": "SKU-PWR-002",
+        "title": "20000mAh 充电宝",
+        "qty": 1,
+        "price": 229.68
+      },
+      {
+        "sku": "SKU-CBL-005",
+        "title": "Type-C 快充线 1.5m",
+        "qty": 1,
+        "price": 23.73
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261006040",
+    "user_id": "u_1000",
+    "phone": "13840001000",
+    "amount": 928.19,
+    "status": "delivered",
+    "created_at": "2026-10-06 14:00:00",
+    "delivered_at": "2026-10-11 14:00:00",
+    "items": [
+      {
+        "sku": "SKU-EAR-001",
+        "title": "无线蓝牙耳机 Pro",
+        "qty": 1,
+        "price": 666.5
+      },
+      {
+        "sku": "SKU-PWR-002",
+        "title": "20000mAh 充电宝",
+        "qty": 1,
+        "price": 239.23
+      },
+      {
+        "sku": "SKU-CBL-005",
+        "title": "Type-C 快充线 1.5m",
+        "qty": 1,
+        "price": 22.46
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261118041",
+    "user_id": "u_1001",
+    "phone": "13940011001",
+    "amount": 2605.32,
+    "status": "closed",
+    "created_at": "2026-11-18 02:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-PAD-010",
+        "title": "平板电脑 11 英寸",
+        "qty": 1,
+        "price": 2551.95
+      },
+      {
+        "sku": "SKU-CSE-004",
+        "title": "手机保护壳",
+        "qty": 1,
+        "price": 53.37
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261025042",
+    "user_id": "u_1002",
+    "phone": "15040021002",
+    "amount": 547.54,
+    "status": "closed",
+    "created_at": "2026-10-25 19:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-EAR-001",
+        "title": "无线蓝牙耳机 Pro",
+        "qty": 2,
+        "price": 263.61
+      },
+      {
+        "sku": "SKU-CBL-005",
+        "title": "Type-C 快充线 1.5m",
+        "qty": 1,
+        "price": 20.32
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261009043",
+    "user_id": "u_1003",
+    "phone": "15140031003",
+    "amount": 2647.37,
+    "status": "closed",
+    "created_at": "2026-10-09 06:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-CBL-005",
+        "title": "Type-C 快充线 1.5m",
+        "qty": 2,
+        "price": 23.85
+      },
+      {
+        "sku": "SKU-MON-009",
+        "title": "27 英寸 4K 显示器",
+        "qty": 1,
+        "price": 2498.63
+      },
+      {
+        "sku": "SKU-PWR-002",
+        "title": "20000mAh 充电宝",
+        "qty": 1,
+        "price": 101.04
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261024044",
+    "user_id": "u_1004",
+    "phone": "15240041004",
+    "amount": 7539.39,
+    "status": "closed",
+    "created_at": "2026-10-24 09:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-PAD-010",
+        "title": "平板电脑 11 英寸",
+        "qty": 2,
+        "price": 3611.83
+      },
+      {
+        "sku": "SKU-KBD-003",
+        "title": "机械键盘 87 键",
+        "qty": 1,
+        "price": 315.73
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261001045",
+    "user_id": "u_1005",
+    "phone": "15740051005",
+    "amount": 1657.6,
+    "status": "closed",
+    "created_at": "2026-10-01 09:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-CSE-004",
+        "title": "手机保护壳",
+        "qty": 1,
+        "price": 53.1
+      },
+      {
+        "sku": "SKU-HDD-006",
+        "title": "移动固态硬盘 1TB",
+        "qty": 2,
+        "price": 802.25
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261018046",
+    "user_id": "u_1006",
+    "phone": "15840061006",
+    "amount": 62.23,
+    "status": "closed",
+    "created_at": "2026-10-18 11:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-CSE-004",
+        "title": "手机保护壳",
+        "qty": 1,
+        "price": 62.23
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261001047",
+    "user_id": "u_1007",
+    "phone": "15940071007",
+    "amount": 593.63,
+    "status": "closed",
+    "created_at": "2026-10-01 21:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-KBD-003",
+        "title": "机械键盘 87 键",
+        "qty": 1,
+        "price": 593.63
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261007048",
+    "user_id": "u_1008",
+    "phone": "18240081008",
+    "amount": 3032.64,
+    "status": "closed",
+    "created_at": "2026-10-07 21:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-CSE-004",
+        "title": "手机保护壳",
+        "qty": 1,
+        "price": 32.34
+      },
+      {
+        "sku": "SKU-WCH-007",
+        "title": "智能手表 S2",
+        "qty": 2,
+        "price": 1471.17
+      },
+      {
+        "sku": "SKU-CSE-004",
+        "title": "手机保护壳",
+        "qty": 2,
+        "price": 28.98
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261105049",
+    "user_id": "u_1009",
+    "phone": "18340091009",
+    "amount": 20.18,
+    "status": "closed",
+    "created_at": "2026-11-05 01:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-CSE-004",
+        "title": "手机保护壳",
+        "qty": 1,
+        "price": 20.18
+      }
+    ]
+  },
+  {
+    "order_id": "SO20261102050",
+    "user_id": "u_1010",
+    "phone": "13840101010",
+    "amount": 1726.2,
+    "status": "closed",
+    "created_at": "2026-11-02 00:00:00",
+    "delivered_at": null,
+    "items": [
+      {
+        "sku": "SKU-PWR-002",
+        "title": "20000mAh 充电宝",
+        "qty": 1,
+        "price": 243.7
+      },
+      {
+        "sku": "SKU-HDD-006",
+        "title": "移动固态硬盘 1TB",
+        "qty": 2,
+        "price": 741.25
+      }
+    ]
+  }
+]

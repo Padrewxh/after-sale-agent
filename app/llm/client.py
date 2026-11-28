@@ -36,6 +36,7 @@ class LLMError(RuntimeError):
 class LLMResult:
     content: str = ""
     tool_calls: list[dict] = field(default_factory=list)
+    reasoning_content: str = ""   # 推理型模型（deepseek-flash/reasoner）的思考内容
     prompt_tokens: int = 0
     completion_tokens: int = 0
     cost_cny: float = 0.0
@@ -156,6 +157,8 @@ class LLMClient:
         message = (data.get("choices") or [{}])[0].get("message") or {}
         content = message.get("content") or ""
         tool_calls = message.get("tool_calls") or []
+        # 推理型模型会返回这个字段；多轮工具调用时必须原样回传，否则接口报 400
+        reasoning_content = message.get("reasoning_content") or ""
 #03
         # ── 计量与成本 ────────────────────────────────────────
         # 单价是"元/千 token"，所以除以 1000；按百万算会差 1000 倍。
@@ -171,6 +174,7 @@ class LLMClient:
         result = LLMResult(
             content=content,
             tool_calls=tool_calls,
+            reasoning_content=reasoning_content,
             prompt_tokens=prompt_tokens,
             completion_tokens=completion_tokens,
             cost_cny=cost_cny,
