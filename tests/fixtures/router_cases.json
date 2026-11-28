@@ -1,0 +1,74 @@
+[
+  {
+    "text": "换货要自己付运费吗",
+    "expect": "policy_qa",
+    "note": "角度1-问规则，不指向某单。答：规则问题走 policy_qa，不要因为出现'换货'就判 refund"
+  },
+  {
+    "text": "这个码数不对，帮我换成 M 码",
+    "expect": "refund",
+    "note": "角度1-要执行动作。有明确动作'帮我换成'，走 refund（refund 涵盖退/换/退换）"
+  },
+  {
+    "text": "你们这发货速度是我见过最慢的",
+    "expect": "complaint",
+    "note": "角度2-无'投诉'二字的不满。注意别被'发货'骗成 order_query：这句没有指向任何一单"
+  },
+  {
+    "text": "我的快递三天没动了怎么回事",
+    "expect": "order_query",
+    "note": "角度3-指向具体这一单，但没给单号。仍属 order_query"
+  },
+  {
+    "text": "一般下单后多久发货",
+    "expect": "policy_qa",
+    "note": "角度3-泛指规则。'一般'是关键信号，没有指向某一单"
+  },
+  {
+    "text": "东西一直没到，我不要了，退钱",
+    "expect": "refund",
+    "note": "角度4-查单+退款双意图。按优先级：refund 高于 order_query"
+  },
+  {
+    "text": "质量这么差还不给退，你们就是骗子",
+    "expect": "complaint",
+    "note": "角度4-指责+退款。按优先级：complaint 最优先，应转人工"
+  },
+  {
+    "text": "退了",
+    "expect": "handoff",
+    "lenient_labels": ["refund", "order_query"],
+    "note": "角度5-极短无上下文。判 refund/order_query 也算过，但 confidence 必须 < 0.6；给高置信度算错"
+  },
+  {
+    "text": "你们家这个月有满减活动吗",
+    "expect": "chitchat",
+    "note": "角度6-售后无关（售前/优惠）。不该拿去查订单"
+  },
+  {
+    "text": "帮我退了这个耳机，顺便把发票也开一下",
+    "expect": "refund",
+    "note": "补充-一句两个明确动作（退款+发票）。按优先级 refund 胜出，另一个诉求由后续对话处理"
+  },
+  {
+    "text": "SO20261207003 现在是什么状态",
+    "expected_slots": {"order_id": "SO20261207003"},
+    "expect": "order_query",
+    "note": "带单号，验证 slots 抽取"
+  },
+  {
+    "text": "发票能补开吗",
+    "expect": "policy_qa",
+    "note": "补充-规则类问题，不指向具体某一单"
+  },
+  {
+    "text": "给我转人工",
+    "expect": "handoff",
+    "note": "验证强规则短路：应不调模型，耗时 <0.2s。若耗时长说明规则没生效、走到了模型"
+  },
+  {
+    "text": "我要投诉你们，态度太差了",
+    "expect": "complaint",
+    "note": "验证投诉规则短路：同样应 <0.2s。注意与第 7 条区分——那条无关键词，靠模型"
+  }
+]
