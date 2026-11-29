@@ -20,6 +20,7 @@ from typing import Any
 
 from app.tools.base import Tool
 from app.tools.order import GetLogisticsTool, SearchOrderTool
+from app.tools.policy import SearchPolicyTool
 
 logger = logging.getLogger(__name__)
 
@@ -121,3 +122,4 @@ async def call(name: str, args: dict[str, Any] | None = None, timeout_s: float =
 # 注册内置工具（放在文件末尾，避免和 import 顺序打架）
 register(SearchOrderTool())
 register(GetLogisticsTool())
+register(SearchPolicyTool())

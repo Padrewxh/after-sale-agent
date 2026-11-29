@@ -82,6 +82,10 @@
 -  启动：uvicorn app.main:app --reload
 - .env文件就是环境文件，：.gitignore是需上传的，.env是被规则排除的，不用上传
 - 成本怎么降 50%”的第一条答案：**分类任务换非推理模型**
+- messages ->聊天记录
+- resp->代表模型这次说了什么
+- steps ->已经做过的动作
+- 
 
 ---
 
