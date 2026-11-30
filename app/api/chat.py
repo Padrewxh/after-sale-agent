@@ -10,11 +10,13 @@ Day1 全部返回 501。请求/响应模型先定下来，契约比实现先冻�
 """
 
 from __future__ import annotations
-
 from typing import Any, Literal
-
-from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
+import uuid
+from fastapi import APIRouter, HTTPException, Request, status
+from app.core import memory
+from app.core.agent import run as agent_run
+from app.llm.client import LLMError
 
 router = APIRouter(prefix="/api", tags=["chat"])
 
@@ -70,13 +72,65 @@ class FeedbackRequest(BaseModel):
     rating: Literal[1, -1]
     comment: str | None = None
 
-
+#1
 @router.post("/chat", response_model=ChatResponse)
-async def chat(req: ChatRequest) -> ChatResponse:
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="未实现：Day2 先写 core/router.py + core/agent.py 最小循环",
+async def chat(req: ChatRequest, request: Request) -> ChatResponse:
+    request_id = getattr(request.state, "request_id", "req_unknown")
+    session_id = req.session_id or f"s_{uuid.uuid4().hex[:8]}"
+
+    # ① 先取历史 —— 必须在写入本轮消息之前
+    _, history = await memory.build(session_id)
+
+    # ② 调 Agent，把历史传进去
+    try:
+        result = await agent_run(session_id, req.message, history=history)
+    except LLMError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"模型服务暂不可用：{exc}",
+        ) from exc
+
+    # ③ 再写两条消息（顺序：user 在前，assistant 在后）
+    await memory.append(session_id, {"role": "user", "content": req.message})
+    await memory.append(
+        session_id,
+        {
+            "role": "assistant",
+            "content": result.reply,
+            "intent": result.intent.label if result.intent else None,
+            "confidence": result.intent.confidence if result.intent else None,
+        },
     )
+
+    # ④ 组装响应
+    intent = result.intent
+    return ChatResponse(
+        request_id=request_id,
+        session_id=session_id,
+        reply=result.reply,
+        intent=IntentInfo(
+            label=intent.label if intent else "handoff",
+            confidence=intent.confidence if intent else 0.0,
+        ),
+        citations=[Citation(**c) for c in result.citations],
+        tool_calls=[
+            ToolCallInfo(
+                name=step.tool,
+                args=step.args,
+                ok=step.error is None,      # ← 没有 error 就是成功
+                latency_ms=step.latency_ms,
+            )
+            for step in result.steps
+        ],
+        escalated=result.escalated,
+        usage=Usage(
+            prompt_tokens=(result.usage or {}).get("prompt_tokens", 0),
+            completion_tokens=(result.usage or {}).get("completion_tokens", 0),
+            cost_cny=(result.usage or {}).get("cost_cny", 0.0),
+        ),
+        latency_ms=result.latency_ms,
+    )
+
 
 
 @router.post("/chat/stream")

@@ -82,7 +82,7 @@ class AgentResult:
     latency_ms: float = 0.0
 
 
-async def run(session_id: str, user_msg: str) -> AgentResult:
+async def run(session_id: str, user_msg: str, history: list[dict] | None = None) -> AgentResult:
     started = time.perf_counter()
 
     # ① 先分类：低置信度或明确要人工 → 不进入工具循环，直接转人工
@@ -96,10 +96,10 @@ async def run(session_id: str, user_msg: str) -> AgentResult:
             latency_ms=(time.perf_counter() - started) * 1000,
         )
 
-    messages: list[dict[str, Any]] = [
-        {"role": "system", "content": AGENT_SYSTEM},
-        {"role": "user", "content": user_msg},
-    ]
+    messages = [{"role": "system", "content": AGENT_SYSTEM}]
+    messages.extend(history or [])  # ← 历史插在 system 之后
+    messages.append({"role": "user", "content": user_msg})
+
     steps: list[Step] = []
     reply = ""
     incomplete = False
@@ -170,7 +170,6 @@ async def run(session_id: str, user_msg: str) -> AgentResult:
                     "content": tool_content,
                 }
             )
-            # ← 删掉这行，写你的
             steps.append(
                 Step(
                     step=step,

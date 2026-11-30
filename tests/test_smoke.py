@@ -36,9 +36,14 @@ def test_latency_header_present():
     assert float(resp.headers["X-Latency-Ms"]) >= 0.0
 
 
-def test_chat_not_implemented():
-    resp = client.post("/api/chat", json={"message": "我的耳机还没到"})
-    assert resp.status_code == 501
+def test_chat_validates_missing_message():
+    """接口已实现，但参数校验必须还在：缺 message 应 422，而不是 200 或 500。
+
+    故意不测"正常对话"——那会真调模型，让单测变慢且花钱。
+    联网的行为放到 scripts/ 的手工验收或评测脚本里。
+    """
+    resp = client.post("/api/chat", json={"user_id": "u_1"})
+    assert resp.status_code == 422
 
 
 def test_schema_has_seven_tables():

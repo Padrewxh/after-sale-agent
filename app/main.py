@@ -21,7 +21,22 @@ logging.basicConfig(
 )
 logger = logging.getLogger("app")
 
-app = FastAPI(title=settings.app_name, version=settings.version)
+class UTF8JSONResponse(JSONResponse):
+    """显式声明字符集。
+
+    默认的 application/json 不带 charset，浏览器会按 UTF-8 猜对，
+    但 PowerShell 的 Invoke-RestMethod 等客户端会按系统 ANSI（GBK）解码，
+    中文响应就变成乱码。声明 charset 是 API 质量的一部分，不是可选项。
+    """
+
+    media_type = "application/json; charset=utf-8"
+
+
+app = FastAPI(
+    title=settings.app_name,
+    version=settings.version,
+    default_response_class=UTF8JSONResponse,
+)
 
 
 @app.middleware("http")
