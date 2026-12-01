@@ -101,6 +101,7 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
     messages.append({"role": "user", "content": user_msg})
 
     steps: list[Step] = []
+    collected_citations: list[dict] = []      # 所有工具返回的引用，编号全局递增
     reply = ""
     incomplete = False
     total_prompt_tokens = 0
@@ -144,6 +145,29 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
             call_started = time.perf_counter()
             result = await registry.call(name, args)
             call_ms = (time.perf_counter() - call_started) * 1000
+
+            # ── 收集引用并重编号（guard 校验的前提）────────────────
+            # 为什么必须重编号：模型每次调 search_policy，看到的编号都从 [1] 开始。
+            # 如果一轮里调了两次，回答里的 [1] 到底指第一次还是第二次的检索结果？
+            # 所以先把 brief 里的 [i] 改写成全局编号，再回灌给模型——
+            # 模型看到的是全局编号，它写出来的 [n] 才能和 citations 一一对应。
+            cites = result.get("citations") or []
+            if cites:
+                offset = len(collected_citations)
+                brief = str(result.get("brief") or "")
+                # 倒序替换：避免 [1] 先把 [11] 的前半段改掉（[1] 是 [11] 的前缀）
+                for i in range(len(cites), 0, -1):
+                    brief = brief.replace(f"[{i}]", f"[{offset + i}]")
+                result["brief"] = brief
+                for i, c in enumerate(cites, start=1):
+                    collected_citations.append(
+                        {
+                            "index": offset + i,
+                            "chunk_id": c.get("chunk_id"),
+                            "title": c.get("title"),
+                            "score": c.get("score"),
+                        }
+                    )
 
             # ══════════════════════════════════════════════════════
             # 【填空 1】把工具结果回灌给模型
@@ -218,6 +242,7 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
         session_id=session_id,
         reply=reply,
         intent=intent,
+        citations=collected_citations,
         steps=steps,
         incomplete=incomplete,
         usage={
