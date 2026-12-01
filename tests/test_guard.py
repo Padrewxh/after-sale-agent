@@ -1,0 +1,63 @@
+"""guard 的单元测试：全部离线、不花钱、结果确定。
+
+这些测试守的是"引用校验不会误伤"这件事。
+误伤的后果比漏判严重：一旦好回答被大面积降级，你就只能把这个开关关掉。
+"""
+
+from __future__ import annotations
+
+from app.core.guard import check
+
+CITES = [
+    {"index": 1, "chunk_id": "c1", "title": "退货政策 > 耳机", "score": 9.9},
+    {"index": 2, "chunk_id": "c2", "title": "运费政策 > 退货运费", "score": 8.1},
+]
+
+
+def test_有引用且编号合法_通过():
+    r = check("耳机拆封后 15 天内可退[1]。", CITES)
+    assert r.ok is True
+    assert r.support_rate == 1.0
+    assert r.total_claims == 1
+    assert r.bad_refs == []
+
+
+def test_断言无引用_不通过():
+    r = check("耳机拆封后 15 天内可退。", CITES)
+    assert r.ok is False
+    assert r.support_rate == 0.0
+    assert r.unsupported
+
+
+def test_引用不存在的编号_硬错误():
+    r = check("可以退[3]。", CITES)
+    assert r.ok is False
+    assert r.bad_refs == [3]
+
+
+def test_客套话不算断言():
+    r = check("好的，我帮您查一下。", CITES)
+    assert r.ok is True
+    assert r.total_claims == 0
+    assert r.support_rate == 1.0
+
+
+def test_分号长句_引用标在末尾不应误伤():
+    """回归测试：曾经 guard 复用 chunker 的切句（按 ；切），
+    导致分号前半句被判"无引用"，好回答被降级。
+
+    政策文本常用分号连接分句、引用只标在整句末尾，所以 guard 必须只按句末标点切。
+    """
+    text = "耳机拆封后 15 个自然日内仍可退，需保留原包装；超过 15 天不再受理[1]。"
+    r = check(text, CITES)
+    assert r.ok is True, f"被误伤了：unsupported={r.unsupported}"
+    assert r.support_rate == 1.0
+
+
+def test_一句话有引用一句话没有_按比例判():
+    text = "耳机拆封后 15 天内可退[1]。退货运费由买家承担。"
+    r = check(text, CITES)
+    assert r.total_claims == 2
+    assert r.cited_claims == 1
+    assert r.support_rate == 0.5
+    assert r.ok is False          # 不支持率 0.5 > 阈值 0.25

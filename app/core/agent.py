@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from app.config import settings
+from app.core import guard
 from app.core.router import Intent, classify
 from app.llm.client import chat
 from app.tools import registry
@@ -238,18 +239,39 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
             reply = "这个我暂时没能查到原因，已经为您登记，请稍等人工客服跟进。"
                # ← 写你的
 
+    # ── 引用校验（幻觉治理的第一道闸门）──────────────────────
+    # 只在"回答里真的引用了知识库"时才有意义；纯订单查询没有引用是正常的。
+    # 不通过时降级为转人工，而不是让模型重写：
+    #   重写可能二次幻觉，降级是确定性行为。要证明"重写更好"，得先有评测数据。
+    guard_info = guard.check(reply, collected_citations)
+    escalated_flag = False
+    if not guard_info.ok:
+        logger.warning(
+            "guard 未通过 rate=%.2f bad_refs=%s unsupported=%s",
+            guard_info.support_rate, guard_info.bad_refs, guard_info.unsupported,
+        )
+        reply = "这个问题我需要核实后再回复您，已为您登记，请稍等人工客服跟进。"
+        escalated_flag = True
+
     return AgentResult(
         session_id=session_id,
         reply=reply,
         intent=intent,
         citations=collected_citations,
         steps=steps,
+        escalated=escalated_flag,
         incomplete=incomplete,
         usage={
             "prompt_tokens": total_prompt_tokens,
             "completion_tokens": total_completion_tokens,
             "cost_cny": round(total_cost, 6),
             "steps": step,
+            "guard": {
+                "ok": guard_info.ok,
+                "support_rate": guard_info.support_rate,
+                "total_claims": guard_info.total_claims,
+                "bad_refs": guard_info.bad_refs,
+            },
         },
         latency_ms=(time.perf_counter() - started) * 1000,
     )
