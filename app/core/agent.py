@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from app.config import settings
-from app.core import guard
+from app.core import escalate, guard, tickets
 from app.core.router import Intent, classify
 from app.llm.client import chat
 from app.tools import registry
@@ -88,12 +88,31 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
 
     # ① 先分类：低置信度或明确要人工 → 不进入工具循环，直接转人工
     intent: Intent = await classify(user_msg)
-    if intent.label == "handoff" or intent.confidence < settings.handoff_confidence_threshold:
+
+    # ①' 五条件转人工判定（E1–E5，见 core/escalate.py）
+    # 放在分类之后、工具循环之前：能省掉整轮工具调用，也能保证"该转的不会漏"
+    escalation = escalate.check(user_msg, intent, history=history)
+    if escalation.should:
+        turn = (len(history) if history else 0) // 2 + 1
+        tickets.create_handoff_ticket(
+            session_id=session_id,
+            reason=escalation.reason,
+            summary=f"{escalation.detail}｜用户说：{user_msg[:200]}",
+            turn=turn,
+        )
+        replies = {
+            "E1": "我这边没能准确理解您的问题，已为您转接人工客服。",
+            "E2": "好的，正在为您转接人工客服。",
+            "E3": "这笔涉及金额较大，需要人工核实后处理，已为您登记。",
+            "E4": "这个问题我这边没能解决，已为您转接人工同事。",
+            "E5": "已经记录您的情况，专员会尽快与您联系。",
+        }
         return AgentResult(
             session_id=session_id,
-            reply="这个问题我需要请人工客服来帮您处理，已经为您登记。",
+            reply=replies.get(escalation.reason, "已为您转接人工客服。"),
             intent=intent,
             escalated=True,
+            usage={"escalation": {"reason": escalation.reason, "detail": escalation.detail}},
             latency_ms=(time.perf_counter() - started) * 1000,
         )
 
@@ -245,13 +264,26 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
     #   重写可能二次幻觉，降级是确定性行为。要证明"重写更好"，得先有评测数据。
     guard_info = guard.check(reply, collected_citations)
     escalated_flag = False
+    guard_reason = ""
     if not guard_info.ok:
         logger.warning(
             "guard 未通过 rate=%.2f bad_refs=%s unsupported=%s",
             guard_info.support_rate, guard_info.bad_refs, guard_info.unsupported,
         )
+        # 降级也是转人工，必须留痕——否则客服系统里查不到这条，等于用户被静默丢弃
+        turn = (len(history) if history else 0) // 2 + 1
+        tickets.create_handoff_ticket(
+            session_id=session_id,
+            reason="G1",
+            summary=(
+                f"引用校验未通过 rate={guard_info.support_rate} "
+                f"bad_refs={guard_info.bad_refs}｜原回答：{reply[:200]}"
+            ),
+            turn=turn,
+        )
         reply = "这个问题我需要核实后再回复您，已为您登记，请稍等人工客服跟进。"
         escalated_flag = True
+        guard_reason = "G1"
 
     return AgentResult(
         session_id=session_id,
@@ -268,6 +300,7 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
             "steps": step,
             "guard": {
                 "ok": guard_info.ok,
+                "escalated_reason": guard_reason,
                 "support_rate": guard_info.support_rate,
                 "total_claims": guard_info.total_claims,
                 "bad_refs": guard_info.bad_refs,

@@ -1,0 +1,71 @@
+"""转人工五条件的单元测试（离线、不花钱）。
+
+守的是"该转的必须转"和"不该转的别烦人"两件事。
+后者同样重要：过度转人工会让自动化率虚低，指标上体现为"人工占比过高"。
+"""
+
+from __future__ import annotations
+
+from types import SimpleNamespace as NS
+
+import pytest
+
+from app.core.escalate import check
+
+OK = NS(label="order_query", confidence=0.92)
+HANDOFF = NS(label="handoff", confidence=1.0)
+LOW = NS(label="order_query", confidence=0.4)
+REFUND = NS(label="refund", confidence=0.9)
+POLICY = NS(label="policy_qa", confidence=0.88)
+
+
+def test_E5_风险词优先于其他条件():
+    # 同时含"转人工"和"起诉"，应该记 E5（法务风险最严重）
+    r = check("我要起诉你们，转人工", OK)
+    assert r.reason == "E5"
+
+
+def test_E2_明确要求人工():
+    assert check("给我转人工", HANDOFF).reason == "E2"
+
+
+def test_E1_置信度过低():
+    assert check("嗯", LOW).reason == "E1"
+
+
+def test_E3_金额超阈值():
+    assert check("这个 8999 元的能退我钱吗", REFUND).reason == "E3"
+
+
+def test_E3_不依赖分类标签():
+    """分类器常把"能退我钱吗"判成 policy_qa（在问规则），
+    金额阈值不该因此失效——否则 8999 元的退款请求会被自动处理。"""
+    assert check("这个 8999 元的能退我钱吗", POLICY).reason == "E3"
+
+
+def test_E3_纯查询大额订单不转人工():
+    """只问物流、没有退款诉求时，金额再大也不该转人工。"""
+    r = check("我那个 8999 的显示器到哪了", OK, order_amount=8999)
+    assert r.should is False
+
+
+@pytest.mark.parametrize("history", [None, [], [{"role": "user", "content": "在吗"}]])
+def test_E4_历史不足时不误判(history):
+    r = check("还是不行", OK, history=history)
+    assert r.should is False
+
+
+def test_E4_连续两轮未解决():
+    history = [
+        {"role": "user", "content": "还是不行"},
+        {"role": "assistant", "content": "这个问题我需要核实后再回复您，已为您登记"},
+        {"role": "user", "content": "到底行不行"},
+        {"role": "assistant", "content": "已为您登记，请稍等人工客服跟进"},
+    ]
+    assert check("那怎么办", OK, history=history).reason == "E4"
+
+
+def test_正常问题不转人工():
+    r = check("我的耳机到哪了", OK)
+    assert r.should is False
+    assert r.reason == ""

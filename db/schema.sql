@@ -66,6 +66,8 @@ CREATE TABLE IF NOT EXISTS messages (
   usage_json TEXT,             -- JSON：prompt/completion tokens、cost_cny、latency_ms
   latency_ms REAL,
   tokens     INT,
+  feedback         INTEGER,     -- 1 / -1，用户评价；-1 自动进 badcase 池
+  feedback_comment TEXT,
   created_at TEXT
 );
 
