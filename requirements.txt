@@ -1,11 +1,29 @@
-# Day1 只装「能跑起来」需要的包，保持安装快、成功率
-# RAG / 向量库 / 评测相关依赖等对应模块开工时再加（见 Week0 任务表）
+# 运行时
 fastapi>=0.115,<1.0
 uvicorn>=0.32
 pydantic>=2.9,<3.0
 pydantic-settings>=2.6
-httpx>=0.27
 python-dotenv>=1.0
-openai>=1.54
+httpx>=0.27
 jieba>=0.42
 rank-bm25>=0.2.2
+
+# 演示前端
+streamlit>=1.30
+
+# 测试
+pytest>=8.0
+pytest-asyncio>=0.23
+
+# ── 为什么保留 python-dotenv ──────────────────────────────
+# 我自己的代码没有 import dotenv，但它不能删：
+# pydantic-settings 的 DotEnvSettingsSource 在 import 时就要 from dotenv import dotenv_values，
+# 缺失会直接 ModuleNotFoundError，整个 app 起不来。
+# 教训：「我的代码没 import」≠「可以删」，传递依赖也是依赖——只能靠"删掉跑一遍"验证，grep 查不出来。
+
+# ── 为什么没装这些（面试也会问"你为什么不用 X"）──────────
+# 不用 openai SDK：app/llm/client.py 用 httpx 直调 /chat/completions，
+#   因为重试、超时、token/成本计量、结构化日志都在我们自己这层做。
+#   好处：换模型只改 LLM_BASE_URL + LLM_MODEL。
+# 不用 SQLAlchemy：7 张表、查询简单，裸 sqlite3 更快更透明。
+# 不用 LangChain / LangGraph：ReAct 循环手写，见 app/core/agent.py。
