@@ -17,6 +17,11 @@ from fastapi import APIRouter, HTTPException, Request, status
 from app.core import memory
 from app.core.agent import run as agent_run
 from app.llm.client import LLMError
+import sqlite3
+from datetime import datetime
+from pathlib import Path
+from app.config import BASE_DIR, settings
+
 
 router = APIRouter(prefix="/api", tags=["chat"])
 
@@ -151,7 +156,45 @@ async def get_session(session_id: str) -> dict:
 
 @router.post("/feedback")
 async def feedback(req: FeedbackRequest) -> dict:
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="未实现：Day7 落 badcase 池",
-    )
+    """点赞点踩。👎 会自动进 badcase 池——负样本稀缺，不能靠记性。"""
+    conn = sqlite3.connect(settings.db_path)
+    try:
+        cur = conn.execute(
+            "UPDATE messages SET feedback = ?, feedback_comment = ? WHERE id = ?",
+            (req.rating, req.comment, req.message_id),
+        )
+        conn.commit()
+        updated = cur.rowcount
+    finally:
+        conn.close()
+
+    if updated == 0:
+        # 404 而不是 500：message_id 不存在是调用方的问题
+        raise HTTPException(status_code=404, detail=f"message_id={req.message_id} 不存在")
+
+    if req.rating == -1:
+        # 顺着 message_id 反查"用户当时问的是什么"，否则 badcase 池里只有一句评价没有上下文
+        conn = sqlite3.connect(settings.db_path)
+        conn.row_factory = sqlite3.Row
+        try:
+            row = conn.execute(
+                "SELECT session_id, content FROM messages WHERE id = ?", (req.message_id,)
+            ).fetchone()
+            question = conn.execute(
+                "SELECT content FROM messages "
+                "WHERE session_id = ? AND role = 'user' AND id < ? "
+                "ORDER BY id DESC LIMIT 1",
+                (row["session_id"], req.message_id),
+            ).fetchone()
+        finally:
+            conn.close()
+
+        line = (
+            f"| {datetime.now():%Y-%m-%d} | {question['content'][:60] if question else '（未取到）'} | "
+            f"用户点踩：{req.comment or '未填原因'}（msg={req.message_id}） | "
+            f"待归因 | 待填 | 待修 |\n"
+        )
+        with (Path(BASE_DIR) / "data" / "badcase.md").open("a", encoding="utf-8") as f:
+            f.write(line)
+
+    return {"ok": True, "message_id": req.message_id, "rating": req.rating}
