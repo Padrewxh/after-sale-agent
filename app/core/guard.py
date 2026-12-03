@@ -39,6 +39,11 @@ RULE_WORDS = (
     "承担", "包邮", "发票", "补开", "无理由", "拆封",
 )
 
+# 免责 / 引导句式：不给具体规则，不该被要求引用（含具体数字的除外）
+# 真实误伤案例："具体赔付金额要以您这单的运费险条款为准；如需核算，建议转人工。"
+# 它含"运费"两个字，被 RULE_WORDS 子串匹配命中，导致整个好回答被降级。
+DISCLAIMER_HINTS = ("为准", "建议", "如需", "请确认", "请提供", "具体以", "转人工")
+
 # 客套话 / 引导语，不该被要求带引用
 CHITCHAT_HINT = (
     "您好", "你好", "好的", "请稍等", "建议您", "方便的话", "需要的话",
@@ -74,6 +79,10 @@ def _is_claim(sentence: str) -> bool:
 
     # 先排除客套/引导语：它们常含"我帮您""请稍等"，不该被要求引用
     if any(h in s for h in CHITCHAT_HINT) and not any(w in s for w in RULE_WORDS):
+        return False
+
+    # 免责/引导句：没有给出具体规则，不要求引用；但含具体数字时仍算断言
+    if any(d in s for d in DISCLAIMER_HINTS) and not NUMBER_HINT.search(s):
         return False
 
     # 有具体数字（7 天 / 48 小时 / 12 元 / 1kg）→ 硬断言

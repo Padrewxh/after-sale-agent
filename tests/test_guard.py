@@ -61,3 +61,14 @@ def test_一句话有引用一句话没有_按比例判():
     assert r.cited_claims == 1
     assert r.support_rate == 0.5
     assert r.ok is False          # 不支持率 0.5 > 阈值 0.25
+
+
+def test_免责引导句不需要引用():
+    """真实误伤回归：这句话含"运费"二字，曾被判为断言，导致准确回答被整段降级。"""
+    from app.core.guard import _is_claim
+    assert _is_claim("具体赔付金额要以您这单的运费险条款为准；如需核算，建议转人工。") is False
+
+
+def test_含数字的免责句仍算断言():
+    from app.core.guard import _is_claim
+    assert _is_claim("运费按 12 元/单收取，具体以页面为准。") is True

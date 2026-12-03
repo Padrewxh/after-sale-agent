@@ -265,6 +265,7 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
     guard_info = guard.check(reply, collected_citations)
     escalated_flag = False
     guard_reason = ""
+    original_reply = reply          # 降级前的原文，诊断用
     if not guard_info.ok:
         logger.warning(
             "guard 未通过 rate=%.2f bad_refs=%s unsupported=%s",
@@ -304,6 +305,9 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
                 "support_rate": guard_info.support_rate,
                 "total_claims": guard_info.total_claims,
                 "bad_refs": guard_info.bad_refs,
+                "unsupported": guard_info.unsupported[:3],
+                # 降级前的回答：不存下来就永远不知道是"真缺引用"还是"误伤"
+                "original_reply": original_reply[:400],
             },
         },
         latency_ms=(time.perf_counter() - started) * 1000,
