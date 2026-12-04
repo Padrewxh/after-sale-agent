@@ -65,8 +65,12 @@ def judge(case: dict, result) -> tuple[str, list[str]]:
     if sorted(used) != sorted(case["expect_tools"]):
         reasons.append(f"工具错：期望{case['expect_tools']}实际{used}")
 
-    # ② 关键词
-    hit = [k for k in case["gold_keywords"] if norm(k) in reply_n]
+    # ② 关键词。支持同义词组："签收当天|签收之日|签收日起" 命中任一即可。
+    # 为什么需要：书面语和口语会被换掉（"之日起"→"当天"），而这些字不是内容，是腔调。
+    def _hit_one(spec: str) -> bool:
+        return any(norm(opt) in reply_n for opt in spec.split("|"))
+
+    hit = [k for k in case["gold_keywords"] if _hit_one(k)]
     all_hit = len(hit) == len(case["gold_keywords"])
 
     # ③ 引用
