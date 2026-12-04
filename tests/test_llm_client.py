@@ -45,21 +45,31 @@ async def test_cost_matches_token_math():
 
 
 @pytest.mark.asyncio
-async def test_bad_key_raises_not_retries():
-    """401 属于"重试也没用"的错误：必须立刻抛，累计等待要小于 2 秒。
+async def test_bad_key_raises_not_retries(monkeypatch):
+    """401 属于"重试也没用"：断言"没有发生退避"，而不是断言"耗时很短"。
 
-    如果这里超时了，说明你把 401 也当成了可重试错误，白等 1s + 2s 才报错。
+    改用法的原因（2026-12-04 踩过）：
+    原来断言「耗时 < 2 秒」，结果某次网络慢到 2.7 秒就误报了——代码完全正确。
+    耗时里包含网络往返，把网络抖动写进测试是最脆弱的写法。
+    真正要证明的性质是"没有走退避重试"，所以直接监听 asyncio.sleep。
     """
-    import time
+    import asyncio
 
     from app.llm.client import LLMClient
 
+    slept: list[float] = []
+
+    async def fake_sleep(seconds):
+        slept.append(seconds)
+
+    monkeypatch.setattr(asyncio, "sleep", fake_sleep)
+
     bad = LLMClient()
     bad.api_key = "sk-invalid-key-for-test"
-    started = time.perf_counter()
     with pytest.raises(LLMError):
         await bad.chat([{"role": "user", "content": "hi"}], timeout=10.0)
-    assert time.perf_counter() - started < 2.0, "401 不该重试，检查你的重试条件"
+
+    assert slept == [], f"401 不该退避重试，却 sleep 了 {slept}"
 
 
 @pytest.mark.asyncio
