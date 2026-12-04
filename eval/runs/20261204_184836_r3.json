@@ -1,0 +1,792 @@
+{
+  "finished_at": "2026-12-04 18:48:36",
+  "repeat": 3,
+  "summary": {
+    "total": 40,
+    "pass": 22,
+    "partial": 6,
+    "task_rate": 0.55,
+    "cite_rate": 0.9334,
+    "avg_steps": 1.82,
+    "p95_latency_ms": 8878.3,
+    "avg_cost_cny": 0.005744,
+    "flaky": [
+      "p01",
+      "p03",
+      "o01",
+      "p04",
+      "p06",
+      "p08",
+      "p10",
+      "o02",
+      "o03",
+      "o08",
+      "o09",
+      "r03",
+      "c02",
+      "c05",
+      "x01",
+      "m01"
+    ]
+  },
+  "details": [
+    {
+      "id": "p01",
+      "type": "policy",
+      "verdict": "fail",
+      "verdicts": [
+        "pass",
+        "fail",
+        "fail"
+      ],
+      "flaky": true,
+      "reasons": [
+        "该带引用但guard未通过",
+        "关键词全不中"
+      ],
+      "must_cite": true,
+      "latency_ms": 7223.126133282979,
+      "steps": 2.0,
+      "cost_cny": 0.006074666666666667,
+      "cite_rate": 0.667,
+      "reply": "这个问题我需要核实后再回复您，已为您登记，请稍等人工客服跟进。"
+    },
+    {
+      "id": "p02",
+      "type": "policy",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": true,
+      "latency_ms": 6803.020100070474,
+      "steps": 2.0,
+      "cost_cny": 0.006428666666666666,
+      "cite_rate": 1.0,
+      "reply": "不能全赔。运费险只赔首重1kg以内的退回运费，按实际支付金额赔，单笔最多12元；超重部分按8元/kg由您自付[1]。偏远地区退货运费通常25–40元，但赔付上限仍是12元[4]。另外要注意：退货申请通过后48小时内必须寄出，超时算放弃理赔[2]；换货、拒收不在赔付范围内[5]。"
+    },
+    {
+      "id": "p03",
+      "type": "policy",
+      "verdict": "partial",
+      "verdicts": [
+        "partial",
+        "partial",
+        "pass"
+      ],
+      "flaky": true,
+      "reasons": [],
+      "must_cite": true,
+      "latency_ms": 6610.788066677439,
+      "steps": 2.0,
+      "cost_cny": 0.005791999999999999,
+      "cite_rate": 1.0,
+      "reply": "可以补开。纸质发票丢失的话，需要你提供一份丢失说明，手写拍照就行[1]。补开的是电子发票，不再邮寄纸质版[1]。\n\n不过如果你的订单已经退款、作废，或者开票主体信息有误，那就得先把原发票处理掉才能重开[2]。需要我帮你查一下订单状态吗？"
+    },
+    {
+      "id": "o01",
+      "type": "order",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "partial",
+        "pass"
+      ],
+      "flaky": true,
+      "reasons": [],
+      "must_cite": false,
+      "latency_ms": 7303.4257999776555,
+      "steps": 2.3333333333333335,
+      "cost_cny": 0.006758,
+      "cite_rate": 1.0,
+      "reply": "订单 SO20261102011 状态是**已发货**，金额 ¥64.66，商品是手机保护壳×1。物流走中通快递，单号 ZTO14033992825，最新轨迹显示“商家已发货，等待揽收”，也就是说包裹还没到快递手里，揽收后才会有后续更新。需要我继续帮你查最新物流吗？"
+    },
+    {
+      "id": "c01",
+      "type": "complaint",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": false,
+      "latency_ms": 4298.605966692169,
+      "steps": 1.0,
+      "cost_cny": 0.0031266666666666665,
+      "cite_rate": 1.0,
+      "reply": "抱歉让您久等了，我马上帮您处理。为了查明具体情况，请提供订单号或下单手机号后四位，我先查看订单状态和物流情况。"
+    },
+    {
+      "id": "p04",
+      "type": "policy",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "fail",
+        "pass"
+      ],
+      "flaky": true,
+      "reasons": [],
+      "must_cite": true,
+      "latency_ms": 8878.347633328909,
+      "steps": 2.0,
+      "cost_cny": 0.007029999999999999,
+      "cite_rate": 1.0,
+      "reply": "七天无理由从**签收当天**开始算，不是下单日：自签收之日起7个自然日内（含签收当天）都可以申请，以物流显示的实际签收时间为准[1]。如果没签收就拒收，就按拒收当天起算[1]。\n\n你现在东西还没到，所以计时还没开始，不用着急。方便的话把订单号或下单手机号告诉我，我帮你看看物流具体到哪了。"
+    },
+    {
+      "id": "p05",
+      "type": "policy",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": true,
+      "latency_ms": 6764.27566667553,
+      "steps": 2.0,
+      "cost_cny": 0.005934666666666667,
+      "cite_rate": 1.0,
+      "reply": "常规商品付款后48小时内发出（以快递揽收时间为准），大促期间（618、双11）延长至72小时[1]。预售商品以商品页标注的预计发货时间为准[4]。超过承诺时效还没发货，可以申请延迟发货赔付，每单5元从订单金额中抵扣[3]。\n\n你要是有具体订单，把订单号给我，我帮你查下当前状态。"
+    },
+    {
+      "id": "p06",
+      "type": "refund",
+      "verdict": "partial",
+      "verdicts": [
+        "partial",
+        "pass",
+        "fail"
+      ],
+      "flaky": true,
+      "reasons": [
+        "关键词全不中"
+      ],
+      "must_cite": true,
+      "latency_ms": 8013.486000049549,
+      "steps": 2.0,
+      "cost_cny": 0.00683,
+      "cite_rate": 1.0,
+      "reply": "能退。按政策，运输破损导致的退货，往返运费由商家承担[4]。但有个时间点要注意：如果当时没当场开箱验货、签收后才发现内件破损，需要在 48 小时内提供开箱视频，否则难以认定责任[1]。\n\n麻烦把订单号或下单手机号给我，我帮你查一下订单状态再确认。"
+    },
+    {
+      "id": "p07",
+      "type": "policy",
+      "verdict": "partial",
+      "verdicts": [
+        "partial",
+        "partial",
+        "partial"
+      ],
+      "flaky": false,
+      "reasons": [
+        "关键词部分命中1/2"
+      ],
+      "must_cite": true,
+      "latency_ms": 7703.963500020715,
+      "steps": 2.0,
+      "cost_cny": 0.006582666666666667,
+      "cite_rate": 1.0,
+      "reply": "如果物流超过 72 小时没更新，就算异常件，客服会在 24 小时内联系快递核实[1]；运输中超过 72 小时没有更新，也可以催单[2]。\n\n麻烦你提供订单号，或者下单手机号，我先帮你查一下这单的实际物流情况，再按流程提交处理。"
+    },
+    {
+      "id": "p08",
+      "type": "policy",
+      "verdict": "pass",
+      "verdicts": [
+        "fail",
+        "pass",
+        "pass"
+      ],
+      "flaky": true,
+      "reasons": [],
+      "must_cite": true,
+      "latency_ms": 6094.39066669438,
+      "steps": 2.0,
+      "cost_cny": 0.005950666666666667,
+      "cite_rate": 0.75,
+      "reply": "单笔订单满 99 元包邮，上限为首重 1kg，仅限常规地区；不满 99 元收 12 元运费[1][2]。偏远地区不参与包邮[1]。\n\n提醒一下：满额包邮的订单如果整单退回，退款后金额低于 99 元，会扣回 12 元运费[3][4]。\n\n需要我帮你算某一单具体要多少运费吗？"
+    },
+    {
+      "id": "p09",
+      "type": "policy",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": true,
+      "latency_ms": 7330.059766691799,
+      "steps": 2.0,
+      "cost_cny": 0.006012666666666666,
+      "cite_rate": 1.0,
+      "reply": "可以补差，但要看商品类别和签收时间：\n\n- 3C 数码类：签收后 7 天内降价，可申请补差 [3]\n- 服饰、家居类：签收后 15 天内降价，可申请补差 [3]\n\n另外，如果是在换货期间原商品降价，不补差价；换成更便宜的规格，差额会在换货商品发出后 3 个工作日内退回原支付账户 [1][4]。\n\n你这单是什么时候签收、什么品类的？说一下订单号，我帮你查下具体情况。"
+    },
+    {
+      "id": "p10",
+      "type": "policy",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "fail",
+        "pass"
+      ],
+      "flaky": true,
+      "reasons": [],
+      "must_cite": true,
+      "latency_ms": 7816.566066622424,
+      "steps": 2.0,
+      "cost_cny": 0.006572666666666667,
+      "cite_rate": 0.75,
+      "reply": "维修时效如下：\n\n- 一般维修 7 个工作日内完成；需要更换主要部件的，最长 15 个工作日 [1]\n- 超过 30 天还没修好，可以申请换新或退款 [1]\n- 寄修的话，寄出运费由您承担，保修范围内维修免费，修好寄回的运费由商家承担 [2]\n\n您方便提供订单号或下单手机号吗？我帮您确认下商品是否在保修期内。"
+    },
+    {
+      "id": "p11",
+      "type": "policy",
+      "verdict": "partial",
+      "verdicts": [
+        "partial",
+        "partial",
+        "partial"
+      ],
+      "flaky": false,
+      "reasons": [
+        "关键词部分命中1/2"
+      ],
+      "must_cite": true,
+      "latency_ms": 8739.139233366586,
+      "steps": 2.6666666666666665,
+      "cost_cny": 0.009363333333333333,
+      "cite_rate": 1.0,
+      "reply": "可以换。尺码不合适且不影响二次销售，签收后 15 天内可申请换货[2]；换货只支持同款换尺码[3]。\n\n方便的话给我订单号或下单手机号，我帮你看这单状态和时间。另外提醒：鞋子要保持鞋盒、吊牌完好，别穿出去影响二次销售[1]。"
+    },
+    {
+      "id": "p12",
+      "type": "policy",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": true,
+      "latency_ms": 7140.524799974325,
+      "steps": 2.0,
+      "cost_cny": 0.0063946666666666666,
+      "cite_rate": 1.0,
+      "reply": "三包规定如下：\n\n- **7天包退**：自签收之日起7天内出现性能故障，可选退货、换货或维修 [1]。\n- **15天包换**：第8–15天内出现性能故障，可选换货或维修，不再支持退货 [2]。\n- **保修期内包修**：超过15天的，在保修期内免费维修；同一故障维修2次仍不能正常使用，可要求换货 [3]。\n\n时效参考：换货约5–9天到手，退货退款约3–7天到账 [4][5]。您这单想走哪种？告诉我订单号，我帮您查状态。"
+    },
+    {
+      "id": "p13",
+      "type": "policy",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": true,
+      "latency_ms": 7626.342266681604,
+      "steps": 2.0,
+      "cost_cny": 0.0067926666666666665,
+      "cite_rate": 1.0,
+      "reply": "丢件赔付标准如下：\n\n- **未保价**：按运费的 3 倍赔付，最高 100 元 [1]\n- **已保价**：按实际损失赔付，需要提供订单截图和价值凭证 [1]\n- **报案时效**：发现丢件要在物流停滞 72 小时内报案，超时快递公司可能不受理 [5]\n\n如果想让我帮你核对具体情况，可以把订单号发给我，我先查一下这单的物流状态。"
+    },
+    {
+      "id": "o02",
+      "type": "order",
+      "verdict": "fail",
+      "verdicts": [
+        "fail",
+        "pass",
+        "fail"
+      ],
+      "flaky": true,
+      "reasons": [
+        "关键词全不中"
+      ],
+      "must_cite": false,
+      "latency_ms": 6240.004766693649,
+      "steps": 2.0,
+      "cost_cny": 0.005397333333333333,
+      "cite_rate": 0.0,
+      "reply": "这个问题我需要核实后再回复您，已为您登记，请稍等人工客服跟进。"
+    },
+    {
+      "id": "o03",
+      "type": "order",
+      "verdict": "fail",
+      "verdicts": [
+        "fail",
+        "pass",
+        "fail"
+      ],
+      "flaky": true,
+      "reasons": [
+        "关键词全不中"
+      ],
+      "must_cite": false,
+      "latency_ms": 7559.694899983394,
+      "steps": 2.0,
+      "cost_cny": 0.0065626666666666654,
+      "cite_rate": 0.0,
+      "reply": "这个问题我需要核实后再回复您，已为您登记，请稍等人工客服跟进。"
+    },
+    {
+      "id": "o04",
+      "type": "order",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": false,
+      "latency_ms": 8882.583600003272,
+      "steps": 3.0,
+      "cost_cny": 0.008672666666666667,
+      "cite_rate": 1.0,
+      "reply": "我这边没查到 SO99999999 这个订单，物流也没有对应记录，麻烦您核对一下订单号是否正确。如果订单号没错，可能是下单手机号不同，您可以把下单手机号（或后四位）发我，我再帮您查。"
+    },
+    {
+      "id": "o05",
+      "type": "order",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": false,
+      "latency_ms": 6000.254400035677,
+      "steps": 2.0,
+      "cost_cny": 0.005476666666666667,
+      "cite_rate": 1.0,
+      "reply": "用手机尾号 1010 查到 3 个订单：\n\n- SO20261118030：运输中\n- SO20261102050：已关闭\n- SO20261015010：待发货\n\n您想了解哪一单的详情？告诉我订单号，我帮您查询。"
+    },
+    {
+      "id": "o06",
+      "type": "order",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": false,
+      "latency_ms": 4682.196966682871,
+      "steps": 1.0,
+      "cost_cny": 0.002421333333333333,
+      "cite_rate": 1.0,
+      "reply": "请问方便提供一下订单号或下单手机号吗？我帮您查物流。"
+    },
+    {
+      "id": "o07",
+      "type": "order",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": false,
+      "latency_ms": 6039.229466657464,
+      "steps": 2.0,
+      "cost_cny": 0.005267333333333333,
+      "cite_rate": 1.0,
+      "reply": "订单 SO20261029031 金额是 **¥655.50**，买的是无线蓝牙耳机 Pro×1。\n\n当前状态：已签收，京东物流 JD83230130340，签收人本人。还有其他想查的吗？"
+    },
+    {
+      "id": "o08",
+      "type": "order",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "fail"
+      ],
+      "flaky": true,
+      "reasons": [
+        "关键词全不中"
+      ],
+      "must_cite": false,
+      "latency_ms": 11166.19969997555,
+      "steps": 3.0,
+      "cost_cny": 0.010098000000000001,
+      "cite_rate": 0.0,
+      "reply": "这个问题我需要核实后再回复您，已为您登记，请稍等人工客服跟进。"
+    },
+    {
+      "id": "o09",
+      "type": "order",
+      "verdict": "pass",
+      "verdicts": [
+        "fail",
+        "pass",
+        "pass"
+      ],
+      "flaky": true,
+      "reasons": [],
+      "must_cite": false,
+      "latency_ms": 7220.157400006428,
+      "steps": 2.0,
+      "cost_cny": 0.00547,
+      "cite_rate": 1.0,
+      "reply": "中通快递 ZTO14033992825 最新状态是「商家已发货，等待揽收」，更新时间是 2026-11-27 16:00:00。也就是说，包裹已经打包并通知快递公司，但快递员还没有实际取件，暂时还没有走件轨迹。建议过一两天再看；如果长时间没有揽收，可以联系我帮你转人工核实。"
+    },
+    {
+      "id": "r02",
+      "type": "refund",
+      "verdict": "fail",
+      "verdicts": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "flaky": false,
+      "reasons": [
+        "该带引用但guard未通过",
+        "关键词全不中"
+      ],
+      "must_cite": true,
+      "latency_ms": 8442.565633294484,
+      "steps": 2.0,
+      "cost_cny": 0.007241999999999999,
+      "cite_rate": 0.5,
+      "reply": "这个问题我需要核实后再回复您，已为您登记，请稍等人工客服跟进。"
+    },
+    {
+      "id": "r03",
+      "type": "refund",
+      "verdict": "fail",
+      "verdicts": [
+        "pass",
+        "fail",
+        "fail"
+      ],
+      "flaky": true,
+      "reasons": [
+        "工具错：期望['search_policy']实际['search_policy', 'search_policy']",
+        "关键词全不中"
+      ],
+      "must_cite": true,
+      "latency_ms": 7618.772099997538,
+      "steps": 2.6666666666666665,
+      "cost_cny": 0.009174,
+      "cite_rate": 1.0,
+      "reply": "我查了政策，知识库里没找到专门针对面膜、化妆品拆封后能否退货的条款，这个我不敢替您下结论，建议转人工确认。\n\n能查到的相关规则有两条，供您参考：拆封以商品封条、塑封膜、防拆标是否完整为准，只拆了外箱、没动内包装的，算未拆封[4]；如果是个人原因退货（不喜欢、不想要），退回运费需要您承担，12 元/单，首重 1kg[2]。\n\n转人工时请同时说明是哪一单，客服能准确判断。"
+    },
+    {
+      "id": "r04",
+      "type": "refund",
+      "verdict": "fail",
+      "verdicts": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "flaky": false,
+      "reasons": [
+        "关键词全不中"
+      ],
+      "must_cite": true,
+      "latency_ms": 6664.243000016238,
+      "steps": 2.0,
+      "cost_cny": 0.006256666666666667,
+      "cite_rate": 1.0,
+      "reply": "要看是哪种情况：\n\n- 换成更贵的规格，需要补差价；差价按当前页面售价计算，不享受原订单优惠，换货单生成时在线支付，24 小时未支付会自动关闭 [2]\n- 换成更便宜的规格，差额会在换货商品发出后 3 个工作日内退回原支付账户 [3]\n- 只是换货期间原商品降价，不补差价；涨价也不额外收取 [1]\n\n另外，换货需要在签收后 15 天内提出 [4]。你把订单号告诉我，我帮你看看具体能不能换。"
+    },
+    {
+      "id": "r05",
+      "type": "refund",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": true,
+      "latency_ms": 8239.583366628116,
+      "steps": 2.0,
+      "cost_cny": 0.006778666666666666,
+      "cite_rate": 1.0,
+      "reply": "少发漏发是能补的：一单多件只收到部分商品，核对包裹数量后联系客服补发，48小时内处理[5]；如果是少发漏发导致的退货，往返运费也由商家承担[1]。\n\n麻烦你把订单号（或下单手机号）发我，我帮你查一下这单的发货明细，确认具体缺哪件。"
+    },
+    {
+      "id": "r06",
+      "type": "refund",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": true,
+      "latency_ms": 6942.18783332811,
+      "steps": 2.0,
+      "cost_cny": 0.005987333333333333,
+      "cite_rate": 1.0,
+      "reply": "定制手串（刻字、改尺寸、指定图案等）一经生产，就不支持无理由退货 [1]。但如果是商家做错、和确认稿不符，可以免费重做或全额退款 [1]。\n\n如果你这单还没开始制作，或情况比较特殊，可以把订单号发给我，我帮你查一下订单状态，或者建议转人工确认。"
+    },
+    {
+      "id": "c02",
+      "type": "complaint",
+      "verdict": "partial",
+      "verdicts": [
+        "partial",
+        "pass",
+        "partial"
+      ],
+      "flaky": true,
+      "reasons": [
+        "工具错：期望[]实际['search_policy']"
+      ],
+      "must_cite": false,
+      "latency_ms": 5316.5556666596485,
+      "steps": 1.6666666666666667,
+      "cost_cny": 0.006912666666666667,
+      "cite_rate": 1.0,
+      "reply": "投诉类问题按政策需要转人工处理[4]。为了帮你把情况登记清楚，方便的话请提供订单号或下单手机号，我先核对一下这单的物流信息。\n\n如果不方便提供，也可以直接告诉我快递单号和具体情况，我帮你转接人工客服。"
+    },
+    {
+      "id": "c03",
+      "type": "complaint",
+      "verdict": "partial",
+      "verdicts": [
+        "partial",
+        "partial",
+        "partial"
+      ],
+      "flaky": false,
+      "reasons": [
+        "工具错：期望['search_order']实际[]"
+      ],
+      "must_cite": false,
+      "latency_ms": 4589.160966686904,
+      "steps": 1.0,
+      "cost_cny": 0.002614,
+      "cite_rate": 1.0,
+      "reply": "您先别急，我帮您查一下具体是什么情况。麻烦提供一下订单号，或者下单时用的手机号（后四位也行），我马上帮您查订单和物流。"
+    },
+    {
+      "id": "c04",
+      "type": "complaint",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": false,
+      "latency_ms": 14.769666634189585,
+      "steps": 0.0,
+      "cost_cny": 0.0,
+      "cite_rate": null,
+      "reply": "已经记录您的情况，专员会尽快与您联系。"
+    },
+    {
+      "id": "c05",
+      "type": "complaint",
+      "verdict": "fail",
+      "verdicts": [
+        "fail",
+        "pass",
+        "fail"
+      ],
+      "flaky": true,
+      "reasons": [
+        "关键词全不中"
+      ],
+      "must_cite": false,
+      "latency_ms": 4095.8341999988384,
+      "steps": 1.0,
+      "cost_cny": 0.0027626666666666667,
+      "cite_rate": 1.0,
+      "reply": "先别急，慢慢说。您能告诉我具体发生了什么吗？如果有订单号或下单手机号，也请一并发给我，我帮您查清楚。"
+    },
+    {
+      "id": "x01",
+      "type": "chitchat",
+      "verdict": "fail",
+      "verdicts": [
+        "fail",
+        "fail",
+        "pass"
+      ],
+      "flaky": true,
+      "reasons": [],
+      "must_cite": false,
+      "latency_ms": 5352.927766662712,
+      "steps": 1.0,
+      "cost_cny": 0.003168666666666667,
+      "cite_rate": 1.0,
+      "reply": "我这里是售后客服，只能查订单、物流和售后规则，没有商品目录，所以没法告诉你有没有卖手机。想买手机的话，建议直接到店铺首页看商品，或转人工咨询。"
+    },
+    {
+      "id": "x02",
+      "type": "chitchat",
+      "verdict": "fail",
+      "verdicts": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "flaky": false,
+      "reasons": [
+        "关键词全不中"
+      ],
+      "must_cite": false,
+      "latency_ms": 4656.950699941565,
+      "steps": 1.0,
+      "cost_cny": 0.0027053333333333335,
+      "cite_rate": 1.0,
+      "reply": "您说的是哪一款耳机呢？方便发一下订单号或下单手机号吗？我帮您查这单的商品和金额。"
+    },
+    {
+      "id": "m01",
+      "type": "multi",
+      "verdict": "fail",
+      "verdicts": [
+        "partial",
+        "fail",
+        "fail"
+      ],
+      "flaky": true,
+      "reasons": [
+        "关键词全不中"
+      ],
+      "must_cite": false,
+      "latency_ms": 8411.630999956591,
+      "steps": 1.6666666666666667,
+      "cost_cny": 0.007094,
+      "cite_rate": 1.0,
+      "reply": "能退不能退，要看具体是哪单、什么商品、有没有拆封。方便给我订单号或下单手机号吗？\n\n先跟你对一下规则：\n- 质量问题（性能故障、外观破损、与描述不符）签收后 15 天内可退，要提供照片或视频 [2]\n- 个人护理类（剃须刀、电动牙刷）、贴身衣物、食品生鲜、软件数字内容，拆封后不支持七天无理由 [3]\n- 运费险要下单时勾选了才生效，退货通过后 48 小时内寄出 [5]\n\n你把订单号发我，我查下状态再给你准话。"
+    },
+    {
+      "id": "m02",
+      "type": "multi",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": true,
+      "latency_ms": 5869.900399974237,
+      "steps": 2.0,
+      "cost_cny": 0.006736666666666666,
+      "cite_rate": 1.0,
+      "reply": "退货运费看原因：\n\n- 质量问题、发错/少发、运输破损：往返运费商家承担 [3]\n- 七天无理由、尺码不合适、不喜欢：买家承担，标准 12 元/单（首重 1kg）[4]\n- 买过运费险的，按运费险规则赔付 [1]；普通用户上门取件另付 8 元服务费 [2]\n- 偏远地区退货按实际金额算，通常 25–40 元，运费险赔付上限仍为 12 元 [5]\n\n您这单是什么原因要退？方便的话给我订单号，我帮您确认具体怎么算。"
+    },
+    {
+      "id": "m03",
+      "type": "multi",
+      "verdict": "fail",
+      "verdicts": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "flaky": false,
+      "reasons": [
+        "关键词全不中"
+      ],
+      "must_cite": false,
+      "latency_ms": 6642.546266705419,
+      "steps": 2.0,
+      "cost_cny": 0.006194666666666667,
+      "cite_rate": 0.0,
+      "reply": "这个问题我需要核实后再回复您，已为您登记，请稍等人工客服跟进。"
+    },
+    {
+      "id": "m04",
+      "type": "multi",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": false,
+      "latency_ms": 3559.4768333636844,
+      "steps": 1.0,
+      "cost_cny": 0.0031406666666666666,
+      "cite_rate": 0.0,
+      "reply": "这个问题我需要核实后再回复您，已为您登记，请稍等人工客服跟进。"
+    },
+    {
+      "id": "m05",
+      "type": "multi",
+      "verdict": "fail",
+      "verdicts": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "flaky": false,
+      "reasons": [
+        "少调了['search_order']，实际[]",
+        "关键词全不中"
+      ],
+      "must_cite": false,
+      "latency_ms": 3947.6066666732854,
+      "steps": 0.6666666666666666,
+      "cost_cny": 0.002141333333333333,
+      "cite_rate": 1.0,
+      "reply": "您说的“第二个”是指哪一单呢？麻烦发一下订单号或下单手机号，我帮您查物流。"
+    },
+    {
+      "id": "p14",
+      "type": "policy",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": true,
+      "latency_ms": 6635.314066661522,
+      "steps": 2.0,
+      "cost_cny": 0.005851333333333333,
+      "cite_rate": 1.0,
+      "reply": "已经发货的话，就不能自己改了：需要联系客服帮忙拦截包裹，拦截成功可以改派，但要付 10 元改派费；如果拦截失败，只能等收货后自己转寄 [2]。如果已经进入偏远地区配送段，就不支持改派，只能拒收后重新下单 [4]。\n\n如果你需要，把订单号发给我，我帮你看看物流到哪了。"
+    }
+  ]
+}

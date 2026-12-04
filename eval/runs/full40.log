@@ -1,0 +1,77 @@
+Building prefix dict from the default dictionary ...
+Loading model from cache C:\Users\lenovo\AppData\Local\Temp\jieba.cache
+Loading model cost 0.409 seconds.
+Prefix dict has been built successfully.
+guard 未通过 rate=0.50 bad_refs=[] unsupported=['方便的话告我订单号，我帮你看看这单还在时效内吗。']
+guard 未通过 rate=0.67 bad_refs=[] unsupported=['方便的话把订单号发我，我帮你看下还在不在时效内。']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['您的东西还没到，所以这 7 天还没开始计时，不用着急。如果需要查物流进度，请把订单号或下单手机号发给我～']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['我这边没有查到"满多少免邮"的相关规定，检索到的只有丢件赔付和运费险条款，都没提到免邮门槛。建议您转人工客服确认一下具体']
+guard 未通过 rate=0.67 bad_refs=[] unsupported=['如果您方便，可以把订单号或下单手机号发给我，我帮您查一下这单的保修状态和具体怎么申请维修。']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['您这单 SO20261029031 已经是**已签收**状态了：- 商品：无线蓝牙耳机 Pro × 1- 金额：¥655']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['订单 SO20261029031 目前是**已签收**状态：- 商品：无线蓝牙耳机 Pro ×1- 金额：¥655.50']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['查到订单 SO20261118041：状态是**已关闭**，金额 ¥2605.32，商品为「平板电脑 11 英寸×1、手']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['订单 SO20261118041 目前状态是**已关闭**，金额 ¥2605.32，商品为平板电脑 11 英寸×1、手机']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['订单 SO20261118041 状态是「已关闭」，金额 ¥2605.32（平板电脑 11 英寸×1、手机保护壳×1），']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['查到了：中通 ZTO14033992825，最新状态是「商家已发货，等待揽收」，更新时间 2026-11-27 16:0']
+guard 未通过 rate=0.50 bad_refs=[] unsupported=['不过到账时间还要看退款方式和银行处理。麻烦给我订单号或下单手机号，我查一下这笔退货的进度，看仓库有没有签收、质检到哪一步']
+guard 未通过 rate=0.50 bad_refs=[] unsupported=['面膜拆封属于哪一类，我这边没有查到明确规定。建议你联系人工客服确认，或者把你的订单号发给我，我再帮你查一下这单的状态。']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['实在抱歉让您有这样的感受，换我我也会生气。能先跟我说说是哪个环节出了问题吗？比如是哪位客服、大概什么时间，或者您遇到的是']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['我主要负责售后，没有商品目录的查询权限，查不到咱们具体卖哪些商品，这个得麻烦您看一下商城首页或咨询售前。如果您的手机已经']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['查到了，订单 SO20261029031：- 商品：无线蓝牙耳机 Pro ×1- 金额：¥655.50- 状态：已签收-']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['订单 SO20261029031 我查到了：- 状态：已签收- 商品：无线蓝牙耳机 Pro ×1- 金额：¥655.50']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['订单 SO20261029031 查到了：商品是无线蓝牙耳机 Pro×1，金额 ¥655.50；状态是**已签收**；物']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['非常抱歉给您带来不好的体验。为了帮您处理，麻烦提供一下：1. 订单号或下单手机号（方便我查具体情况）；2. 具体是什么问']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['好的，我来帮您处理。为了准确定位问题，麻烦您提供以下信息：1. 订单号（或下单手机号后四位）2. 具体是什么问题（比如物']
+共 40 条｜每条跑 3 次｜类型 {'policy': 13, 'order': 9, 'complaint': 5, 'refund': 6, 'chitchat': 2, 'multi': 5}
+判定       id        结果   步数      延迟      成本  说明
+----------------------------------------------------------------------------------------------
+fail    ⚠ p01     PFF  2.0   7223ms0.00607  该带引用但guard未通过；关键词全不中
+pass      p02     PPP  2.0   6803ms0.00643  
+partial ⚠ p03     AAP  2.0   6611ms0.00579  
+pass    ⚠ o01     PAP  2.3   7303ms0.00676  
+pass      c01     PPP  1.0   4299ms0.00313  
+pass    ⚠ p04     PFP  2.0   8878ms0.00703  
+pass      p05     PPP  2.0   6764ms0.00593  
+partial ⚠ p06     APF  2.0   8013ms0.00683  关键词全不中
+partial   p07     AAA  2.0   7704ms0.00658  关键词部分命中1/2
+pass    ⚠ p08     FPP  2.0   6094ms0.00595  
+pass      p09     PPP  2.0   7330ms0.00601  
+pass    ⚠ p10     PFP  2.0   7817ms0.00657  
+partial   p11     AAA  2.7   8739ms0.00936  关键词部分命中1/2
+pass      p12     PPP  2.0   7141ms0.00639  
+pass      p13     PPP  2.0   7626ms0.00679  
+fail    ⚠ o02     FPF  2.0   6240ms0.00540  关键词全不中
+fail    ⚠ o03     FPF  2.0   7560ms0.00656  关键词全不中
+pass      o04     PPP  3.0   8883ms0.00867  
+pass      o05     PPP  2.0   6000ms0.00548  
+pass      o06     PPP  1.0   4682ms0.00242  
+pass      o07     PPP  2.0   6039ms0.00527  
+pass    ⚠ o08     PPF  3.0  11166ms0.01010  关键词全不中
+pass    ⚠ o09     FPP  2.0   7220ms0.00547  
+fail      r02     FFF  2.0   8443ms0.00724  该带引用但guard未通过；关键词全不中
+fail    ⚠ r03     PFF  2.7   7619ms0.00917  工具错：期望['search_policy']实际['search_poli
+fail      r04     FFF  2.0   6664ms0.00626  关键词全不中
+pass      r05     PPP  2.0   8240ms0.00678  
+pass      r06     PPP  2.0   6942ms0.00599  
+partial ⚠ c02     APA  1.7   5317ms0.00691  工具错：期望[]实际['search_policy']
+partial   c03     AAA  1.0   4589ms0.00261  工具错：期望['search_order']实际[]
+pass      c04     PPP  0.0     15ms0.00000  
+fail    ⚠ c05     FPF  1.0   4096ms0.00276  关键词全不中
+fail    ⚠ x01     FFP  1.0   5353ms0.00317  
+fail      x02     FFF  1.0   4657ms0.00271  关键词全不中
+fail    ⚠ m01     AFF  1.7   8412ms0.00709  关键词全不中
+pass      m02     PPP  2.0   5870ms0.00674  
+fail      m03     FFF  2.0   6643ms0.00619  关键词全不中
+pass      m04     PPP  1.0   3559ms0.00314  
+fail      m05     FFF  0.7   3948ms0.00214  少调了['search_order']，实际[]；关键词全不中
+pass      p14     PPP  2.0   6635ms0.00585  
+----------------------------------------------------------------------------------------------
+任务完成率   22/40 = 55.0%
+部分正确率   6/40 = 15.0%   （不计入通过率）
+引用支持率   93.3%   （20 条 must_cite）
+平均步数     1.8
+P95 延迟     8878ms
+单轮成本     ¥0.00574
+flaky        16/40 = 40.0%  → p01, p03, o01, p04, p06, p08, p10, o02
+耗时 871s｜花费 ¥0.6893｜repeat=3
+结果已存 eval\runs\20261204_184836_r3.json
