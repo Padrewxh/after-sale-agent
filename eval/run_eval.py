@@ -111,8 +111,11 @@ async def run_case(case: dict, repeat: int) -> dict:
         # 每次用不同 session，避免上一轮的记忆污染这一轮
         session_id = f"eval_{case['id']}_{i}_{int(time.time())}"
         result = None
+        all_steps: list = []
         for turn in case["turns"]:
             result = await agent_run(session_id, turn)
+            all_steps.extend(result.steps)      # 多轮题要把各轮工具累计起来判
+        result.steps = all_steps
 
         verdict, reasons = judge(case, result)
         verdicts.append(verdict)
