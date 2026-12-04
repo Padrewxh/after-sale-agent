@@ -72,3 +72,20 @@ def test_免责引导句不需要引用():
 def test_含数字的免责句仍算断言():
     from app.core.guard import _is_claim
     assert _is_claim("运费按 12 元/单收取，具体以页面为准。") is True
+
+
+def test_引用标在段尾_应覆盖前面的句子():
+    """回归：模型习惯"一段说完末尾标一次引用"，按句判定会把前面几句判成无依据。"""
+    text = (
+        "耳机拆封后 15 个自然日内仍可退，需保留原包装和配件，缺件按价格扣款再退款。"
+        "超过 15 天就不受理了[1]。"
+    )
+    r = check(text, CITES)
+    assert r.ok is True, f"被误伤了：{r.unsupported}"
+    assert r.support_rate == 1.0
+
+
+def test_整段没引用仍然判错():
+    text = "耳机拆封后 15 天内可退。退货运费由买家承担 12 元。"
+    r = check(text, CITES)
+    assert r.ok is False

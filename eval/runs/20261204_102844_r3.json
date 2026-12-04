@@ -1,0 +1,112 @@
+{
+  "finished_at": "2026-12-04 10:28:44",
+  "repeat": 3,
+  "summary": {
+    "total": 5,
+    "pass": 3,
+    "partial": 0,
+    "task_rate": 0.6,
+    "cite_rate": 1.0,
+    "avg_steps": 1.8,
+    "p95_latency_ms": 5883.1,
+    "avg_cost_cny": 0.005476,
+    "flaky": [
+      "p03",
+      "c01"
+    ]
+  },
+  "details": [
+    {
+      "id": "p01",
+      "type": "policy",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": true,
+      "latency_ms": 5838.769533322193,
+      "steps": 2.0,
+      "cost_cny": 0.006312666666666667,
+      "cite_rate": 1.0,
+      "reply": "可以退的。耳机属于拆封后仍能无理由退货的例外：**拆封后 15 个自然日内**都能申请，但要注意保留原包装、说明书和全部配件；如果缺件，会按配件价格扣除相应费用后再退款；超过 15 天就不受理了 [1]。\n\n另外，拆封的判定要看封条、塑封膜、防拆标是否完整；如果只拆了外箱、没有动内包装，算未拆封 [3]。\n\n如果你要把具体订单发我，我可以帮你查一下下单时间，看看是否还在 15 天内。"
+    },
+    {
+      "id": "p02",
+      "type": "policy",
+      "verdict": "fail",
+      "verdicts": [
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "flaky": false,
+      "reasons": [
+        "关键词全不中"
+      ],
+      "must_cite": true,
+      "latency_ms": 5883.145866682753,
+      "steps": 2.0,
+      "cost_cny": 0.006432666666666666,
+      "cite_rate": 1.0,
+      "reply": "不一定的。按知识库：运费险按条款赔付，不是按实际运费全额赔——比如偏远地区退回运费通常 25–40 元，而运费险赔付上限仍是 12 元[2]；换货、拒收、未按平台流程寄回的都不赔[3][5]。具体赔多少我这边查不到完整条款，建议转人工确认。需要的话我可以先帮你查订单。"
+    },
+    {
+      "id": "p03",
+      "type": "policy",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "partial",
+        "pass"
+      ],
+      "flaky": true,
+      "reasons": [],
+      "must_cite": true,
+      "latency_ms": 5156.731366645545,
+      "steps": 2.0,
+      "cost_cny": 0.00576,
+      "cite_rate": 1.0,
+      "reply": "纸质发票丢失可以补开[1]，需要你提供一份丢失说明，手写拍照就行，补开的是电子发票，不再寄纸质版[1]。\n\n另外提醒一下：如果是要改发票信息而不是单纯补开，纸质发票得先寄回原件才能作废，运费由买家承担[3]。\n\n需要我帮你查具体订单的开票状态吗？给我订单号或下单手机号就行。"
+    },
+    {
+      "id": "o01",
+      "type": "order",
+      "verdict": "pass",
+      "verdicts": [
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "flaky": false,
+      "reasons": [],
+      "must_cite": false,
+      "latency_ms": 5174.4974666507915,
+      "steps": 2.0,
+      "cost_cny": 0.005225333333333334,
+      "cite_rate": 1.0,
+      "reply": "订单 SO20261102011 目前是**已发货**状态，商品为手机保护壳×1，金额 ¥64.66。\n\n物流信息：中通快递 ZTO14033992825，最新轨迹为“商家已发货，等待揽收”。也就是说包裹已生成单号，还等快递员揽收，后续可以再帮您查进度。"
+    },
+    {
+      "id": "c01",
+      "type": "complaint",
+      "verdict": "fail",
+      "verdicts": [
+        "fail",
+        "fail",
+        "pass"
+      ],
+      "flaky": true,
+      "reasons": [],
+      "must_cite": false,
+      "latency_ms": 4259.188033368749,
+      "steps": 1.0,
+      "cost_cny": 0.0036473333333333336,
+      "cite_rate": 1.0,
+      "reply": "非常抱歉让您久等了。麻烦您提供订单号或下单手机号，我马上帮您查具体状态。另外您方便说下具体是什么问题吗——是商品有质量问题，还是发货、物流迟迟没动静？我按订单核实后，能处理的立即处理，处理不了也会帮您转人工跟进。"
+    }
+  ]
+}

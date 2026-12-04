@@ -96,43 +96,65 @@ def _is_claim(sentence: str) -> bool:
     return False
 
 
-def check(answer: str, citations: list[dict[str, Any]]) -> GuardResult:
-    valid = {int(c["index"]) for c in citations if c.get("index") is not None}
-    sentences = _split_for_citation(answer)
+def _segments(sentences: list[str]) -> list[tuple[str, list[int]]]:
+    """按"引用的作用范围"把句子分组。
 
-    claims: list[str] = []
-    unsupported: list[str] = []
-    bad_refs: list[int] = []
-    cited = 0
+    规则：遇到带 [n] 的句子时，把它**和它前面所有尚未归属的句子**归为一段。
+    因为人写回答的习惯是"一段话说完整，末尾标一次引用"，而读者也是这么理解的。
 
+    实测反例（不分组就会误伤）：
+        [2] 耳机拆封后 15 个自然日内仍可退，需保留原包装…再退款。
+        [3] 超过 15 天就不受理了 [1]。      ← 引用标在这里
+    按句判定会认为第 2 句无依据；按段判定则第 2、3 句共用 [1]，正确。
+    """
+    segs: list[tuple[str, list[int]]] = []
+    buf: list[str] = []
     for sentence in sentences:
         refs = [int(x) for x in CITE_RE.findall(sentence)]
+        buf.append(sentence)
+        if refs:
+            segs.append(("".join(buf), refs))
+            buf = []
+    if buf:
+        segs.append(("".join(buf), []))
+    return segs
 
-        # ① 编号合法性：所有句子都查（错编号是硬错误）
+
+def check(answer: str, citations: list[dict[str, Any]]) -> GuardResult:
+    valid = {int(c["index"]) for c in citations if c.get("index") is not None}
+    segments = _segments(_split_for_citation(answer))
+
+    claims = 0
+    cited = 0
+    unsupported: list[str] = []
+    bad_refs: list[int] = []
+
+    for text, refs in segments:
+        # ① 编号合法性：所有段都查（错编号是硬错误，与是否断言无关）
         invalid = [r for r in refs if r not in valid]
         if invalid:
             bad_refs.extend(invalid)
-            unsupported.append(sentence.strip()[:60])
-            continue                      # 这句已判失败，不再重复计入断言统计
+            unsupported.append(text.strip()[:60])
+            continue
 
-        # ② 断言是否带引用：只对断言句查
-        if _is_claim(sentence):
-            claims.append(sentence)
-            if refs:
-                cited += 1
-            else:
-                unsupported.append(sentence.strip()[:60])
+        # ② 这一段算不算"断言了事实"：段内任一句是断言，整段就需要引用
+        sentences = _split_for_citation(text)
+        if not any(_is_claim(sent) for sent in sentences):
+            continue                      # 客套/免责段，不要求引用
 
-    total = len(claims)
-    support_rate = (cited / total) if total else 1.0
-    unsupported_rate = 1 - support_rate
+        claims += 1
+        if refs:
+            cited += 1
+        else:
+            unsupported.append(text.strip()[:60])
 
-    ok = (not bad_refs) and unsupported_rate <= settings.citation_unsupported_threshold
+    support_rate = (cited / claims) if claims else 1.0
+    ok = (not bad_refs) and (1 - support_rate) <= settings.citation_unsupported_threshold
 
     return GuardResult(
         ok=ok,
         support_rate=round(support_rate, 3),
-        total_claims=total,
+        total_claims=claims,
         cited_claims=cited,
         unsupported=unsupported,
         bad_refs=sorted(set(bad_refs)),
