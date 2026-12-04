@@ -138,6 +138,7 @@ async def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--only", type=str, default="")
+    ap.add_argument("--ids", type=str, default="", help="逗号分隔，只跑这几条：--ids p07,p08")
     ap.add_argument("--repeat", type=int, default=1, help="每条跑几次取多数；正式口径 3")
     ap.add_argument("--save", action="store_true")
     args = ap.parse_args()
@@ -149,6 +150,9 @@ async def main() -> int:
     ]
     if args.only:
         cases = [c for c in cases if c["id"] == args.only]
+    if args.ids:
+        want = {x.strip() for x in args.ids.split(",") if x.strip()}
+        cases = [c for c in cases if c["id"] in want]
     if args.limit:
         cases = cases[: args.limit]
 
