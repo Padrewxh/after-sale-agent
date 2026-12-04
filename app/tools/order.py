@@ -168,22 +168,27 @@ class SearchOrderTool(Tool):
 class GetLogisticsTool(Tool):
     name = "get_logistics"
     description = (
-        "查询某个订单的最新物流轨迹与更新时间。"
-        "已知订单号、且用户专门问物流进度（如「到哪了」「几天没动了」）时使用。"
-        "没有订单号时先用 search_order 查。"
+        "查询最新物流轨迹与更新时间。"
+        "已知订单号**或快递单号**都可以（如 ZTO14033992825）；"
+        "用户只给了一串快递单号时优先用这个工具，不要去调 search_order。"
+        "两者都没有时先向用户索取。"
     )
     parameters = {
         "type": "object",
-        "properties": {"order_id": {"type": "string", "description": "订单号"}},
+        "properties": {
+            "order_id": {"type": "string", "description": "订单号（SO 开头）或快递单号（如 ZTO 开头）"},
+        },
         "required": ["order_id"],
     }
 
     async def run(self, order_id: str, **_: Any) -> dict:
         conn = _connect()
         try:
+            # 订单号和快递单号都试：用户手里常常只有快递单号
             row = conn.execute(
-                "SELECT carrier, tracking_no, last_event, updated_at FROM shipments WHERE order_id = ?",
-                (order_id,),
+                "SELECT order_id, carrier, tracking_no, last_event, updated_at "
+                "FROM shipments WHERE order_id = ? OR tracking_no = ?",
+                (order_id, order_id),
             ).fetchone()
         finally:
             conn.close()
@@ -193,7 +198,7 @@ class GetLogisticsTool(Tool):
                 "ok": True,
                 "data": {"found": False, "order_id": order_id},
                 "error": None,
-                "brief": f"订单 {order_id} 没有物流记录（可能未发货或已关闭）。",
+                "brief": f"{order_id} 没有对应的物流记录（可能未发货、已关闭，或单号有误）。",
             }
 
         data = dict(row)

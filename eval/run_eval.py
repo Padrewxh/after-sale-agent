@@ -46,6 +46,9 @@ def norm(text: str) -> str:
     text = "".join(
         chr(ord(c) - 0xFEE0) if 0xFF01 <= ord(c) <= 0xFF5E else c for c in text or ""
     )
+    # 去掉 markdown 强调符和引用编号：模型爱写 **已关闭**、已关闭[1]，不该因此判错
+    text = text.replace("*", "").replace("`", "")
+    text = re.sub(r"\[\d+\]", "", text)
     return re.sub(r"\s+", "", text).lower()
 
 
@@ -61,9 +64,18 @@ def judge(case: dict, result) -> tuple[str, list[str]]:
     reply_n = norm(result.reply or "")
 
     # ① 工具：expect_tools=[] 表示"不该调工具"，调了就是错
+    # tools_rule=contains 表示"至少要调到这些"，多云了一个相关工具不算错
+    # （订单题里多查一次物流是合理的，不该判错）
     used = [s.tool for s in result.steps]
-    if sorted(used) != sorted(case["expect_tools"]):
-        reasons.append(f"工具错：期望{case['expect_tools']}实际{used}")
+    expect = case["expect_tools"]
+    if case.get("tools_rule") == "any":
+        pass          # 不校验工具：这条题考的是"别编造"，用什么工具无所谓
+    elif case.get("tools_rule") == "contains":
+        missing = [t for t in expect if t not in used]
+        if missing:
+            reasons.append(f"少调了{missing}，实际{used}")
+    elif sorted(used) != sorted(expect):
+        reasons.append(f"工具错：期望{expect}实际{used}")
 
     # ② 关键词。支持同义词组："签收当天|签收之日|签收日起" 命中任一即可。
     # 为什么需要：书面语和口语会被换掉（"之日起"→"当天"），而这些字不是内容，是腔调。
