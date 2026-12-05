@@ -82,9 +82,13 @@ def check(
     if hit:
         return Escalation(True, "E5", f"涉及风险词：{'、'.join(hit[:3])}")
 
-    # E2 用户明确要求人工（router 的规则短路已经把它标成 handoff）
+    # E2 用户明确要求升级：说了"人工"，或说了"投诉"
+    # 「投诉」算明确要求：用户说出"我要投诉"时，他要的是有人接手，不是一个更详细的答案。
+    # 注意：隐式不满（"等了一周了"）不算——那类先安抚，见决定2。
     if label == "handoff":
         return Escalation(True, "E2", "用户明确要求人工")
+    if "投诉" in message:
+        return Escalation(True, "E2", "用户明确表示投诉，需人工接手")
 
     # E1 分类器自己没把握
     if confidence < settings.handoff_confidence_threshold:

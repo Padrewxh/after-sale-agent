@@ -69,3 +69,14 @@ def test_正常问题不转人工():
     r = check("我的耳机到哪了", OK)
     assert r.should is False
     assert r.reason == ""
+
+
+def test_显式投诉算明确要求升级():
+    """用户说出"投诉"时，他要的是有人接手，不是一个更详细的答案。"""
+    assert check("我要投诉你们的快递员", NS(label="complaint", confidence=0.9)).reason == "E2"
+
+
+def test_隐式不满不转人工():
+    """按决定2：隐式抱怨先安抚，别把自动化率做崩。"""
+    r = check("等了一周了，一点动静都没有", NS(label="order_query", confidence=0.9))
+    assert r.should is False

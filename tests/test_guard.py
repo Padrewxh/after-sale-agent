@@ -120,3 +120,24 @@ def test_整段没引用仍然判错():
     text = "耳机拆封后 15 天内可退。退货运费由买家承担 12 元。"
     r = check(text, CITES)
     assert r.ok is False
+
+
+def test_没有引用来源时跳过校验():
+    """订单类回答不查知识库，不该被要求引用。
+
+    模型偶尔会凭空写 [1]，那是小瑕疵；若按硬错误处理，整段回答会降级成
+    "我需要核实"——用户明明问的是订单状态。
+    """
+    from app.core.guard import check_or_skip
+
+    r = check_or_skip("订单 SO20261102011 已签收，金额 655.5 元。", [])
+    assert r.ok is True
+    assert r.skipped is True
+
+
+def test_有引用来源时仍然校验():
+    from app.core.guard import check_or_skip
+
+    r = check_or_skip("耳机拆封后 15 天内可退。", CITES)
+    assert r.skipped is False
+    assert r.ok is False          # 有来源却没引用，该判不通过

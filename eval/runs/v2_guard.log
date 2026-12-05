@@ -1,0 +1,67 @@
+Building prefix dict from the default dictionary ...
+Loading model from cache C:\Users\lenovo\AppData\Local\Temp\jieba.cache
+Loading model cost 0.341 seconds.
+Prefix dict has been built successfully.
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['运费政策里只涉及丢件赔付和运费险，没有写到满多少免运费。建议转人工客服确认一下，免得给您错误信息～']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['订单 SO20261029031 目前是「已签收」状态。- 商品：无线蓝牙耳机 Pro ×1- 金额：¥655.50- ']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['查到了：订单 SO20261118041 状态是“已关闭”，金额 ¥2605.32，商品为平板电脑 11 英寸×1、手机']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['非常抱歉让您有不好的体验，这确实是我们没做好。您方便说说具体是什么情况吗？比如是哪位客服、哪个环节让您不满意，或者原本要']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['我这边是售后客服，主要帮您处理订单、物流、退换货这些售后问题，商品销售方面的信息我这边查不到，建议您看看店铺首页或咨询售']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['请问您说的是哪一笔订单呢？麻烦提供一下订单号（SO 开头）或下单手机号（后四位也可以），我先帮您查一下订单状态，再核对退']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['好的，查到这一单：订单 SO20261029031，状态**已签收**，金额 ¥655.50，商品：无线蓝牙耳机 Pro']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['好的，查到订单 SO20261029031：状态“已签收”，商品无线蓝牙耳机 Pro×1，金额 ¥655.50；京东物流']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['好的，按 SO20261029031 查到了：- 状态：已签收- 商品：无线蓝牙耳机 Pro ×1- 金额：¥655.5']
+guard 未通过 rate=0.00 bad_refs=[] unsupported=['您好，抱歉刚才我没等您提供信息就查了一单，这不是您的订单，请忽略。麻烦您提供一下订单号或下单手机号，并说下具体问题（商品']
+共 40 条｜每条跑 3 次｜类型 {'policy': 13, 'order': 9, 'complaint': 5, 'refund': 6, 'chitchat': 2, 'multi': 5}
+判定       id        结果   步数      延迟      成本  说明
+----------------------------------------------------------------------------------------------
+pass      p01     PPP  2.0   4075ms0.00616  
+pass      p02     PPP  2.0   3709ms0.00610  
+pass    ⚠ p03     APP  2.0   3589ms0.00588  
+pass      o01     PPP  2.0   3708ms0.00542  
+pass    ⚠ c01     PPA  1.3   3475ms0.00494  工具错：期望[]实际['search_policy']
+pass      p04     PPP  2.0   5043ms0.00710  
+pass      p05     PPP  2.0   3459ms0.00607  
+fail    ⚠ p06     FPA  2.3   5931ms0.00869  工具错：期望['search_policy']实际['search_poli
+partial   p07     AAA  2.0   4873ms0.00651  关键词部分命中1/2
+fail    ⚠ p08     PFF  2.0   3599ms0.00587  关键词全不中
+pass      p09     PPP  2.0   4209ms0.00604  
+pass      p10     PPP  2.0   4399ms0.00699  
+partial   p11     AAA  3.0   5769ms0.01003  工具错：期望['search_policy']实际['search_poli
+pass      p12     PPP  2.0   3727ms0.00598  
+pass      p13     PPP  2.0   3962ms0.00654  
+pass    ⚠ o02     PPF  2.0   3585ms0.00534  关键词全不中
+pass      o03     PPP  2.3   4417ms0.00716  
+pass    ⚠ o04     FPP  3.0   5087ms0.00920  
+pass      o05     PPP  2.0   3929ms0.00544  
+pass      o06     PPP  1.0   2475ms0.00264  
+pass      o07     PPP  2.0   3775ms0.00530  
+pass    ⚠ o08     PFP  3.3   6578ms0.01181  
+pass      o09     PPP  2.0   4276ms0.00543  
+fail      r02     FFF  2.0   5154ms0.00675  关键词全不中
+pass    ⚠ r03     APP  2.3   4783ms0.00883  
+fail      r04     FFF  2.0   3897ms0.00647  关键词全不中
+pass      r05     PPP  2.0   4758ms0.00717  
+pass      r06     PPP  2.0   3854ms0.00626  
+partial ⚠ c02     AAF  1.7   2863ms0.00617  关键词全不中
+partial   c03     AAA  1.3   3510ms0.00434  工具错：期望['search_order']实际[]
+pass      c04     PPP  0.0     12ms0.00000  
+pass    ⚠ c05     PFP  1.0   2648ms0.00290  
+pass    ⚠ x01     PFP  1.0   3460ms0.00328  
+fail    ⚠ x02     FFP  1.0   2816ms0.00282  
+fail      m01     FFF  1.7   4501ms0.00676  少调了['search_policy']，实际['get_logistics
+pass    ⚠ m02     PFP  2.3   4762ms0.00889  
+fail      m03     FFF  2.0   4244ms0.00605  关键词全不中
+pass      m04     PPP  1.3   2090ms0.00420  
+fail      m05     FFF  0.7   2488ms0.00190  少调了['search_order']，实际[]；关键词全不中
+pass      p14     PPP  2.0   3559ms0.00600  
+----------------------------------------------------------------------------------------------
+任务完成率   28/40 = 70.0%
+部分正确率   4/40 = 10.0%   （不计入通过率）
+引用支持率   90.3%   （20 条 must_cite）
+平均步数     1.9
+P95 延迟     5769ms
+单轮成本     ¥0.00598
+flaky        13/40 = 32.5%  → p03, c01, p06, p08, o02, o04, o08, r03
+耗时 519s｜花费 ¥0.7182｜repeat=3
+结果已存 eval\runs\20261205_164051_r3.json

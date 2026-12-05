@@ -262,7 +262,8 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
     # 只在"回答里真的引用了知识库"时才有意义；纯订单查询没有引用是正常的。
     # 不通过时降级为转人工，而不是让模型重写：
     #   重写可能二次幻觉，降级是确定性行为。要证明"重写更好"，得先有评测数据。
-    guard_info = guard.check(reply, collected_citations)
+    # 有检索结果才校验引用；订单类回答没有引用来源，跳过
+    guard_info = guard.check_or_skip(reply, collected_citations)
     escalated_flag = False
     guard_reason = ""
     original_reply = reply          # 降级前的原文，诊断用
@@ -310,6 +311,7 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
                 "ok": guard_info.ok,
                 "escalated_reason": guard_reason,
                 "warning": guard_info.warning,
+                "skipped": guard_info.skipped,
                 "support_rate": guard_info.support_rate,
                 "total_claims": guard_info.total_claims,
                 "bad_refs": guard_info.bad_refs,

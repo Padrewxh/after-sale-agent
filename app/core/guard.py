@@ -65,6 +65,7 @@ class GuardResult:
     unsupported: list[str] = field(default_factory=list)
     bad_refs: list[int] = field(default_factory=list)
     warning: bool = False        # 通过但有轻微问题（缺引用），只记日志不降级
+    skipped: bool = False        # 没有引用来源，无从校验（订单类回答）
 
 
 def _is_claim(sentence: str) -> bool:
@@ -125,6 +126,7 @@ def check(answer: str, citations: list[dict[str, Any]]) -> GuardResult:
     valid = {int(c["index"]) for c in citations if c.get("index") is not None}
     segments = _segments(_split_for_citation(answer))
 
+
     claims = 0
     cited = 0
     unsupported: list[str] = []
@@ -171,6 +173,18 @@ def check(answer: str, citations: list[dict[str, Any]]) -> GuardResult:
         bad_refs=sorted(set(bad_refs)),
         warning=warning,
     )
+
+
+def check_or_skip(answer: str, citations: list[dict[str, Any]]) -> GuardResult:
+    """没有引用来源时跳过校验。
+
+    为什么需要：订单类回答（"已签收，金额 655.5"）根本不查知识库，
+    此时去校验引用等于"要求它引用不存在的东西"。
+    模型偶尔仍会凭空写个 [1]，那是小瑕疵，不该让整段回答降级成"我需要核实"。
+    """
+    if not citations:
+        return GuardResult(ok=True, support_rate=1.0, total_claims=0, cited_claims=0, skipped=True)
+    return check(answer, citations)
 
 
 def check_citations(answer: str, chunks: list[Any]) -> tuple[bool, list[str]]:
