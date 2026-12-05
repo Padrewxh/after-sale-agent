@@ -80,3 +80,30 @@ def test_隐式不满不转人工():
     """按决定2：隐式抱怨先安抚，别把自动化率做崩。"""
     r = check("等了一周了，一点动静都没有", NS(label="order_query", confidence=0.9))
     assert r.should is False
+
+
+# ── 实体强规则（router）────────────────────────────────────
+import pytest as _pytest
+
+
+@_pytest.mark.asyncio
+async def test_含实体按查单处理_不看置信度():
+    """有订单号/手机尾号/物流单号时，一定是查单。
+
+    实测："我手机尾号 1010 的订单" 模型只给 0.50 置信度，低于阈值 0.6 被 E1 转人工，
+    用户明明给了线索却被告知"没能理解"。有实体的查询用规则兜底更可靠。
+    """
+    from app.core.router import classify
+
+    for q in ("我手机尾号 1010 的订单", "手机尾号1010", "SO20261102011 到哪了"):
+        r = await classify(q)
+        assert r.label == "order_query", f"{q} 被判成 {r.label}"
+        assert r.confidence >= 0.9
+
+
+@_pytest.mark.asyncio
+async def test_没有实体时仍走模型():
+    from app.core.router import classify
+
+    r = await classify("这个耳机多少钱")
+    assert r.label == "chitchat"

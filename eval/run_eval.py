@@ -34,6 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from app.core import memory  # noqa: E402
 from app.core.agent import run as agent_run  # noqa: E402
 
 DATASET = ROOT / "eval" / "dataset.jsonl"
@@ -113,8 +114,14 @@ async def run_case(case: dict, repeat: int) -> dict:
         result = None
         all_steps: list = []
         for turn in case["turns"]:
-            result = await agent_run(session_id, turn)
+            # 必须和生产链路一致：api/chat.py 会先取历史再调 agent。
+            # 之前漏了这一步，多轮题测的其实是"没有记忆的 Agent"，
+            # 结论（多轮只有 40%）从根上就是错的。
+            _, history = await memory.build(session_id)
+            result = await agent_run(session_id, turn, history=history)
             all_steps.extend(result.steps)      # 多轮题要把各轮工具累计起来判
+            await memory.append(session_id, {"role": "user", "content": turn})
+            await memory.append(session_id, {"role": "assistant", "content": result.reply})
         result.steps = all_steps
 
         verdict, reasons = judge(case, result)

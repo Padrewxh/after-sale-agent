@@ -151,10 +151,15 @@ class SearchOrderTool(Tool):
                 f"请让用户提供完整手机号或订单号。"
             )
         else:
-            listing = " / ".join(f"{o['order_id']}（{o['status_cn']}）" for o in orders)
+            # 加序号：用户下一句常说"第二个""第一单"，没有序号模型对不上
+            listing = "；".join(
+                f"{i}. {o['order_id']}（{o['status_cn']}，{o.get('created_at', '')[:10]}）"
+                for i, o in enumerate(orders, start=1)
+            )
             brief = (
                 f"共查到 {len(rows)} 个订单：{listing}。"
-                f"请先列出这些订单并让用户确认是哪一单，不要自行假定。"
+                f"请按上面的序号列出，并让用户确认是哪一单；"
+                f"若用户说「第二个」这类序号，就按序号对应，不要重新问单号。"
             )
 
         return {

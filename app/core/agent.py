@@ -129,9 +129,13 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
     total_cost = 0.0
     step = 0
 
+    # 闲聊/售前问题不注入工具：分类器已经判定它不是售后问题，
+    # 再给它查库的能力，它就会去查（实测会为"你们卖手机吗"调 search_order）
+    tools_param = None if intent.label == "chitchat" else registry.schemas()
+
     while step < settings.max_steps:
         step += 1
-        resp = await chat(messages, tools=registry.schemas(), temperature=0.2)
+        resp = await chat(messages, tools=tools_param, temperature=0.2)
         total_prompt_tokens += resp.prompt_tokens
         total_completion_tokens += resp.completion_tokens
         total_cost += resp.cost_cny

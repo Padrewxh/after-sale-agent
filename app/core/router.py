@@ -18,6 +18,8 @@
 
 from __future__ import annotations
 
+import re
+
 import json
 import logging
 from dataclasses import dataclass, field
@@ -45,9 +47,14 @@ class Intent:
     slots: dict[str, Any] = field(default_factory=dict)
 
 
-# 强规则：这两类意图是确定的，不该花 token 问模型
+# 强规则：这几类意图是确定的，不该花 token 问模型
 _RULE_HANDOFF = ("人工", "转客服", "找你们领导", "转接")
 _RULE_COMPLAINT = ("投诉", "举报", "12315")
+
+# 含明确实体（订单号 / 手机尾号 / 物流单号）→ 一定是查单，不该因为"话说得短"就转人工。
+# 实测："我手机尾号 1010 的订单" 置信度只有 0.50，低于阈值 0.6 被 E1 转人工，
+# 结果用户明明给了线索却被告知"没能理解"。有实体的查询用规则兜底，比调阈值可靠。
+_RULE_ENTITY = (re.compile(r"SO\d{8,}"), re.compile(r"尾号\s*\d{3,}"), re.compile(r"ZTO\d+|[A-Z]{2,4}\d{8,}"))
 
 
 def _strip_to_json(raw: str) -> str:
@@ -119,6 +126,8 @@ async def classify(message: str, history: list[dict] | None = None) -> Intent:
         return Intent(label="handoff", confidence=1.0)
     if any(k in message for k in _RULE_COMPLAINT):
         return Intent(label="complaint", confidence=1.0)
+    if any(r.search(message) for r in _RULE_ENTITY):
+        return Intent(label="order_query", confidence=0.95)
 
     # ② 调模型
     resp = await chat(
