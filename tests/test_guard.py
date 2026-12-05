@@ -55,12 +55,43 @@ def test_分号长句_引用标在末尾不应误伤():
 
 
 def test_一句话有引用一句话没有_按比例判():
+    """0.5 支持率：通过但记警告（2026-12-05 改口径）。
+
+    改前：不支持率 0.5 > 0.25 → 不通过 → 整段降级成"我需要核实"。
+    改后：0.4 ≤ 0.5 < 0.75 → 通过 + warning，不降级。
+
+    理由：缺一两句引用是"不够严谨"，不是"编造依据"。
+    用最重的惩罚处理最轻的问题，结果是用户拿不到本来正确的答案。
+    """
     text = "耳机拆封后 15 天内可退[1]。退货运费由买家承担。"
     r = check(text, CITES)
     assert r.total_claims == 2
     assert r.cited_claims == 1
     assert r.support_rate == 0.5
-    assert r.ok is False          # 不支持率 0.5 > 阈值 0.25
+    assert r.ok is True
+    assert r.warning is True
+
+
+def test_通篇无引用必须拦截():
+    """一个引用都没有 = 完全没有依据，必须拦。
+
+    注意：按"引用段"判定后，支持率是离散值（0 / 0.5 / 0.67 / 0.75 / 1.0）——
+    因为中间句子会并入后面带引用的段，只有"尾部段"可能没引用。
+    所以 hard_floor=0.4 实际等价于"只有 0 才拦"，这正是想要的效果：
+    整段没引用 → 拦；尾部少一句引用 → 只警告。
+    """
+    text = "耳机拆封后 15 天内可退。退货运费由买家承担 12 元。"
+    r = check(text, CITES)
+    assert r.support_rate == 0.0
+    assert r.ok is False
+
+
+def test_硬错误优先于支持率():
+    """引用了不存在的编号：即使其它句子都规范，也必须拦。"""
+    text = "耳机拆封后 15 天内可退[1]。运费由买家承担 12 元[9]。"
+    r = check(text, CITES)
+    assert r.bad_refs == [9]
+    assert r.ok is False
 
 
 def test_免责引导句不需要引用():

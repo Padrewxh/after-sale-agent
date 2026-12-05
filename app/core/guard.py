@@ -64,6 +64,7 @@ class GuardResult:
     cited_claims: int
     unsupported: list[str] = field(default_factory=list)
     bad_refs: list[int] = field(default_factory=list)
+    warning: bool = False        # 通过但有轻微问题（缺引用），只记日志不降级
 
 
 def _is_claim(sentence: str) -> bool:
@@ -149,7 +150,17 @@ def check(answer: str, citations: list[dict[str, Any]]) -> GuardResult:
             unsupported.append(text.strip()[:60])
 
     support_rate = (cited / claims) if claims else 1.0
-    ok = (not bad_refs) and (1 - support_rate) <= settings.citation_unsupported_threshold
+
+    # 三级判定（为什么分级：惩罚要和后果匹配）
+    #   硬错误（引用了不存在的编号）→ 必须拦，因为是"假依据"
+    #   支持率 < hard_floor      → 几乎没依据，拦
+    #   hard_floor ≤ rate < warn_floor → 缺一两句引用，只记警告
+    # 单阈值的问题：0.6~0.75 之间的回答会随措辞在"通过/降级"之间摆动 → flaky 40%
+    if bad_refs or support_rate < settings.citation_hard_floor:
+        ok = False
+    else:
+        ok = True
+    warning = ok and support_rate < settings.citation_warn_floor
 
     return GuardResult(
         ok=ok,
@@ -158,6 +169,7 @@ def check(answer: str, citations: list[dict[str, Any]]) -> GuardResult:
         cited_claims=cited,
         unsupported=unsupported,
         bad_refs=sorted(set(bad_refs)),
+        warning=warning,
     )
 
 

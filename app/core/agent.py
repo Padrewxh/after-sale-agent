@@ -266,6 +266,13 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
     escalated_flag = False
     guard_reason = ""
     original_reply = reply          # 降级前的原文，诊断用
+
+    # 轻微问题（缺一两句引用）：只记警告，不降级——答案基本是对的，不该让用户拿不到
+    if guard_info.warning:
+        logger.info(
+            "guard 警告（未降级）rate=%.2f unsupported=%s",
+            guard_info.support_rate, guard_info.unsupported[:2],
+        )
     if not guard_info.ok:
         logger.warning(
             "guard 未通过 rate=%.2f bad_refs=%s unsupported=%s",
@@ -302,6 +309,7 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
             "guard": {
                 "ok": guard_info.ok,
                 "escalated_reason": guard_reason,
+                "warning": guard_info.warning,
                 "support_rate": guard_info.support_rate,
                 "total_claims": guard_info.total_claims,
                 "bad_refs": guard_info.bad_refs,

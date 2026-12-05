@@ -48,7 +48,9 @@ class Settings(BaseSettings):
     context_budget_tokens: int = 6000      # 超了触发记忆摘要
     handoff_confidence_threshold: float = 0.6   # 低于此置信度走转人工确认
     refund_amount_limit: float = 500.0     # 超过必须转人工
-    citation_unsupported_threshold: float = 0.25  # 引用不支持率超此值触发重写
+    # 引用校验分三级（2026-12-05 改：原来单一阈值 0.25 会让 0.6~0.75 的回答随机升降级）
+    citation_hard_floor: float = 0.4    # 支持率低于此值 → 降级转人工（几乎没依据）
+    citation_warn_floor: float = 0.75   # 低于此值 → 只记警告，不降级（缺一两句引用）
 
 
 settings = Settings()
