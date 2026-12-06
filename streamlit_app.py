@@ -36,7 +36,7 @@ try:
 except Exception:      # noqa: BLE001 - 本地没有 secrets.toml 时会走到这里
     pass
 
-from app.core.agent import run as agent_run  # noqa: E402
+from app.core.agent import run_with_memory  # noqa: E402
 
 EXAMPLES = [
     "SO20261102011 现在什么状态",
@@ -127,7 +127,7 @@ if prompt:
     with st.chat_message("assistant"):
         with st.spinner("思考中…"):
             try:
-                result = asyncio.run(agent_run(st.session_state.session_id, prompt))
+                result = asyncio.run(run_with_memory(st.session_state.session_id, prompt))
                 reply = result.reply or "（没有返回内容）"
                 usage = result.usage or {}
                 intent = getattr(result.intent, "label", "-")

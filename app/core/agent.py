@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from app.config import settings
-from app.core import escalate, guard, tickets
+from app.core import escalate, guard, memory, tickets
 from app.core.router import Intent, classify
 from app.llm.client import chat
 from app.tools import registry
@@ -326,3 +326,18 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
         },
         latency_ms=(time.perf_counter() - started) * 1000,
     )
+
+
+async def run_with_memory(session_id: str, message: str) -> AgentResult:
+    """取历史 → 跑一轮 → 落库。**生产链路（API / 前端 / 评测）都应该走这里。**
+
+    为什么抽出来（同一天踩了两次）：
+      run_eval.py 和 streamlit_app.py 各自手写了"调 agent"这一步，
+      两次都漏了"先取历史"——结果多轮记忆在评测里、在演示里同时失效。
+      一次 bug 是疏忽，同一个 bug 换个地方再来一次，就是缺少唯一的入口。
+    """
+    _, history = await memory.build(session_id)
+    result = await run(session_id, message, history=history)
+    await memory.append(session_id, {"role": "user", "content": message})
+    await memory.append(session_id, {"role": "assistant", "content": result.reply})
+    return result
