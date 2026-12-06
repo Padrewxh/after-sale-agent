@@ -49,6 +49,10 @@ class Settings(BaseSettings):
     handoff_confidence_threshold: float = 0.6   # 低于此置信度走转人工确认
     refund_amount_limit: float = 500.0     # 超过必须转人工
     # 引用校验分三级（2026-12-05 改：原来单一阈值 0.25 会让 0.6~0.75 的回答随机升降级）
+    # 消融开关（只为实验服务，默认值 = 当前线上行为）
+    gate_guard: bool = True     # False 时完全跳过引用校验降级
+    gate_topk: int = 5          # search_policy 的默认召回条数
+
     citation_hard_floor: float = 0.4    # 支持率低于此值 → 降级转人工（几乎没依据）
     citation_warn_floor: float = 0.75   # 低于此值 → 只记警告，不降级（缺一两句引用）
 

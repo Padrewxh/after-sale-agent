@@ -157,6 +157,7 @@ async def main() -> int:
     ap.add_argument("--ids", type=str, default="", help="逗号分隔，只跑这几条：--ids p07,p08")
     ap.add_argument("--repeat", type=int, default=1, help="每条跑几次取多数；正式口径 3")
     ap.add_argument("--save", action="store_true")
+    ap.add_argument("--tag", type=str, default="", help="结果文件名后缀，如 baseline / nonguard")
     args = ap.parse_args()
 
     cases = [
@@ -219,7 +220,8 @@ async def main() -> int:
 
     if args.save:
         RUNS_DIR.mkdir(parents=True, exist_ok=True)
-        out = RUNS_DIR / f"{datetime.now():%Y%m%d_%H%M%S}_r{args.repeat}.json"
+        suffix = f"_{args.tag}" if args.tag else ""
+        out = RUNS_DIR / f"{datetime.now():%Y%m%d_%H%M%S}_r{args.repeat}{suffix}.json"
         out.write_text(
             json.dumps(
                 {

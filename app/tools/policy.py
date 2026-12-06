@@ -13,6 +13,8 @@
 
 from __future__ import annotations
 
+from app.config import settings
+
 from typing import Any
 
 from app.rag.retriever import search
@@ -36,7 +38,7 @@ class SearchPolicyTool(Tool):
         "required": ["query"],
     }
 
-    async def run(self, query: str = "", top_k: int = 5, **_: Any) -> dict:
+    async def run(self, query: str = "", top_k: int | None = None, **_: Any) -> dict:
         query = (query or "").strip()
         if not query:
             return {
@@ -46,7 +48,8 @@ class SearchPolicyTool(Tool):
                 "brief": "缺少检索词",
             }
 
-        top_k = max(1, min(int(top_k or 5), 5))
+        # 默认值来自配置（消融实验会调它），模型显式传的仍然优先
+        top_k = max(1, min(int(top_k or settings.gate_topk), 5))
         chunks = await search(query, top_k=top_k)
 
         if not chunks:

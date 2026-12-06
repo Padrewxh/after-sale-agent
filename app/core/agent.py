@@ -267,6 +267,9 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
     # 不通过时降级为转人工，而不是让模型重写：
     #   重写可能二次幻觉，降级是确定性行为。要证明"重写更好"，得先有评测数据。
     # 有检索结果才校验引用；订单类回答没有引用来源，跳过
+    # 指标永远要算——消融开关只控制"要不要因此降级"，不控制"要不要测"。
+    # 曾把 gate_guard=False 写成"跳过校验并返回 support_rate=1.0"，
+    # 结果消融表里"关掉校验后引用支持率 100%"，纯属把体温计扔了说没发烧。
     guard_info = guard.check_or_skip(reply, collected_citations)
     escalated_flag = False
     guard_reason = ""
@@ -278,7 +281,7 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
             "guard 警告（未降级）rate=%.2f unsupported=%s",
             guard_info.support_rate, guard_info.unsupported[:2],
         )
-    if not guard_info.ok:
+    if settings.gate_guard and not guard_info.ok:
         logger.warning(
             "guard 未通过 rate=%.2f bad_refs=%s unsupported=%s",
             guard_info.support_rate, guard_info.bad_refs, guard_info.unsupported,
