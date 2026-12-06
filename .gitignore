@@ -32,3 +32,7 @@ Thumbs.db
 
 # 派生索引（可重建，不入库）
 data/index/
+
+# 简历等含个人信息的文件不进公开仓库
+docs/简历-*.pdf
+docs/*简历*.pdf
