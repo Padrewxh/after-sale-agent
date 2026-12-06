@@ -1,5 +1,7 @@
 # 电商售后客服 Agent
 
+**在线演示**：https://after-sale-agent-wxh.streamlit.app
+
 面向电商售后场景的对话 Agent：意图分类 → 工具调用（订单/物流/政策检索）→ 带引用的回答 → 转人工兜底。
 **不用 LangChain / LangGraph，ReAct 循环手写**，以便控制每一步的终止条件与 trace。
 
