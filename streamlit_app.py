@@ -157,3 +157,5 @@ if prompt:
     st.session_state.messages.append(
         {"role": "assistant", "content": reply, "meta": meta, "tools": tools}
     )
+    # 侧边栏的"累计成本/轮次"在本轮开始时就算完了，不重跑一遍会显示上一轮的值
+    st.rerun()
