@@ -82,22 +82,25 @@ def judge(case: dict, result) -> tuple[str, list[str]]:
     def _hit_one(spec: str) -> bool:
         return any(norm(opt) in reply_n for opt in spec.split("|"))
 
+    # verdict_rule 决定"命中几组算够"：
+    #   all_keywords（默认）→ 全中；any_keywords → 中一组即可
+    # 之前这个字段写了 40 条却从没被读取，17 条声明 any 的被一律按"全中"判——配置了不等于生效。
+    rule = case.get("verdict_rule", "all_keywords")
     hit = [k for k in case["gold_keywords"] if _hit_one(k)]
     all_hit = len(hit) == len(case["gold_keywords"])
+    hit_enough = (len(hit) > 0) if rule == "any_keywords" else all_hit
 
     # ③ 引用
     guard = (result.usage or {}).get("guard") or {}
     if case["must_cite"] and not guard.get("ok", True):
         reasons.append("该带引用但guard未通过")
 
-    if not reasons and all_hit:
+    if not reasons and hit_enough:
         return "pass", []
     if not hit:
         reasons.append("关键词全不中")
         return "fail", reasons
-    if not all_hit:
-        reasons.append(f"关键词部分命中{len(hit)}/{len(case['gold_keywords'])}")
-        return "partial", reasons
+    reasons.append(f"关键词部分命中{len(hit)}/{len(case['gold_keywords'])}")
     return "partial", reasons
 
 
