@@ -9,6 +9,8 @@
 
 from __future__ import annotations
 
+import uuid
+
 import sqlite3
 from pathlib import Path
 
@@ -67,3 +69,29 @@ def test_idempotency_key_is_unique():
     """幂等键唯一约束是防重复建单的关键，别被人误删。"""
     sql = (BASE_DIR / "db" / "schema.sql").read_text(encoding="utf-8")
     assert "idempotency_key TEXT UNIQUE" in sql
+
+
+def test_session_404_for_unknown():
+    """不存在的会话返回 404，不是空列表——前端要能区分'没有这个会话'和'还没说话'。"""
+    r = client.get("/api/session/not_exist_xxx")
+    assert r.status_code == 404
+
+
+def test_session_returns_messages():
+    """会话回放要能拿到消息与轮次。
+
+    这里直接往库里写两条，而不是调两次真实模型——
+    单测不该花钱、不该受网络影响，也不该因为模型波动而偶发失败。
+    """
+    import asyncio
+
+    from app.core import memory
+
+    sid = f"t_session_{uuid.uuid4().hex[:6]}"
+    asyncio.run(memory.append(sid, {"role": "user", "content": "测试问题"}))
+    asyncio.run(memory.append(sid, {"role": "assistant", "content": "测试回答"}))
+
+    got = client.get(f"/api/session/{sid}").json()
+    assert got["turn_count"] == 2
+    assert [m["role"] for m in got["messages"]] == ["user", "assistant"]
+    assert got["messages"][0]["created_at"]

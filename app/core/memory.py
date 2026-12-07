@@ -86,6 +86,35 @@ async def append(session_id: str, msg: dict) -> None:
     # ══════════════════════════════════════════════════════
 
 
+async def list_messages(session_id: str, limit: int = 200) -> dict:
+    """返回某会话的完整消息（时间正序），给 GET /api/session 用。
+
+    和 build() 的区别：build() 是为了塞进模型上下文——有条数上限和 token 预算；
+    这里是给人/前端看的，要全量、要带时间戳，不做截断（只防爆量）。
+    """
+    conn = _connect()
+    try:
+        rows = conn.execute(
+            "SELECT role, content, intent, confidence, created_at FROM messages "
+            "WHERE session_id = ? ORDER BY id ASC LIMIT ?",
+            (session_id, limit),
+        ).fetchall()
+        meta = conn.execute(
+            "SELECT turn_count, created_at, updated_at FROM sessions WHERE session_id = ?",
+            (session_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+    return {
+        "exists": meta is not None,
+        "turn_count": meta["turn_count"] if meta else 0,
+        "created_at": meta["created_at"] if meta else None,
+        "updated_at": meta["updated_at"] if meta else None,
+        "messages": [dict(r) for r in rows],
+    }
+
+
 async def build(session_id: str, budget: int | None = None) -> tuple[str, list[dict]]:
     budget = budget or settings.context_budget_tokens
     max_chars = int(budget * CHARS_PER_TOKEN)

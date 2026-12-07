@@ -148,10 +148,15 @@ async def chat_stream(req: ChatRequest) -> None:
 
 @router.get("/session/{session_id}")
 async def get_session(session_id: str) -> dict:
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="未实现：Day3 接 core/memory.py 后一起做",
-    )
+    """回放一个会话：消息列表 + 轮次 + 起止时间。
+
+    不存在的会话返回 404 而不是空列表——空列表会让前端分不清
+    "会话不存在"和"会话存在但还没说话"。
+    """
+    data = await memory.list_messages(session_id)
+    if not data["exists"]:
+        raise HTTPException(status_code=404, detail=f"会话不存在：{session_id}")
+    return {"session_id": session_id, **data}
 
 
 @router.post("/feedback")
