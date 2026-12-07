@@ -42,6 +42,19 @@ EXAMPLES = [
 
 STATUS_CN = {"open": "待处理", "processing": "处理中", "resolved": "已解决"}
 
+def _admin_key() -> str:
+    """商家视角口令：优先 Secrets / 环境变量，本地默认 demo。
+
+    做这个闸门是为了让"工单台"成为商家视角，而不是用户也能点进去的后台。
+    演示项目不追求真正的鉴权（Streamlit 也不适合），但**角色边界要说清楚**。
+    """
+    try:
+        if "ADMIN_KEY" in st.secrets:
+            return str(st.secrets["ADMIN_KEY"])
+    except Exception:      # noqa: BLE001 - 本地无 secrets.toml
+        pass
+    return os.getenv("ADMIN_KEY", "demo")
+
 
 @st.cache_resource(show_spinner=False)
 def _warmup() -> bool:
@@ -71,7 +84,25 @@ if "total_cost" not in st.session_state:
     st.session_state.total_cost = 0.0
 
 with st.sidebar:
-    page = st.radio("页面", ["对话", "工单台"], label_visibility="collapsed")
+    is_admin = st.session_state.get("is_admin", False)
+    if not is_admin:
+        with st.expander("商家登录（看工单台）", expanded=False):
+            pw = st.text_input("口令", type="password", key="admin_pw",
+                               placeholder="演示口令：demo")
+            if st.button("进入商家视角", use_container_width=True):
+                if pw == _admin_key():
+                    st.session_state.is_admin = True
+                    st.rerun()
+                else:
+                    st.error("口令不对")
+    else:
+        st.success("商家视角已开启")
+        if st.button("退出商家视角", use_container_width=True):
+            st.session_state.is_admin = False
+            st.rerun()
+
+    views = ["用户提问"] + (["商家·工单台"] if is_admin else [])
+    page = st.radio("视角", views, label_visibility="collapsed")
 
     st.divider()
     st.caption("当前会话")
@@ -85,7 +116,7 @@ with st.sidebar:
         st.session_state.total_cost = 0.0
         st.rerun()
 
-    if page == "对话":
+    if page == "用户提问":
         st.divider()
         st.caption("点一下就发")
         for i, q in enumerate(EXAMPLES):
@@ -99,7 +130,7 @@ with st.sidebar:
 # ══════════════════════════════════════════════════════════════
 # 页面一：对话
 # ══════════════════════════════════════════════════════════════
-if page == "对话":
+if page == "用户提问":
     for m in st.session_state.messages:
         with st.chat_message(m["role"]):
             st.markdown(m["content"])
