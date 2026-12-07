@@ -95,3 +95,25 @@ def test_session_returns_messages():
     assert got["turn_count"] == 2
     assert [m["role"] for m in got["messages"]] == ["user", "assistant"]
     assert got["messages"][0]["created_at"]
+
+
+def test_工单队列默认过滤评测流量():
+    """评测跑了上百条工单，不能混进真实队列。
+
+    SQLite 的 LIKE 不支持 [..] 字符类，只能写 'eval%'——
+    一开始写成 'eval[_]%' 结果过滤完全没生效，144 条全出来了。
+    """
+    from app.core import tickets as ts
+
+    rows = ts.list_tickets(include_eval=False)
+    assert all(not r["session_id"].startswith("eval") for r in rows)
+    assert all(not r["session_id"].startswith("t_session") for r in rows)
+
+
+def test_工单状态只能三值():
+    import pytest
+
+    from app.core import tickets as ts
+
+    with pytest.raises(ValueError):
+        ts.update_ticket_status("Txxx", "done")

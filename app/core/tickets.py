@@ -60,3 +60,54 @@ def create_handoff_ticket(
 
     logger.info("建工单 ticket=%s session=%s reason=%s", ticket_id, session_id, reason)
     return ticket_id
+
+
+def list_tickets(
+    status_filter: str | None = None,
+    include_eval: bool = False,
+    limit: int = 50,
+) -> list[dict]:
+    """列出工单，供客服工作台使用。
+
+    默认排除 eval_ 前缀的会话：评测跑了 40 条 × N 次，会造出上百条工单，
+    混进真实队列里既看不懂也没人处理。**测试流量要能和真实流量分开看。**
+    """
+    sql = "SELECT * FROM tickets WHERE 1=1"
+    params: list = []
+    if status_filter:
+        sql += " AND status = ?"
+        params.append(status_filter)
+    if not include_eval:
+        # 注意：SQLite 的 LIKE 不支持 [..] 字符类（那是正则写法），只能写 'eval%'
+        sql += " AND session_id NOT LIKE 'eval%' AND session_id NOT LIKE 't_session%'"
+    sql += " ORDER BY created_at DESC LIMIT ?"
+    params.append(limit)
+
+    conn = sqlite3.connect(settings.db_path)
+    conn.row_factory = sqlite3.Row
+    try:
+        rows = conn.execute(sql, params).fetchall()
+    finally:
+        conn.close()
+    return [dict(r) for r in rows]
+
+
+def update_ticket_status(ticket_id: str, new_status: str) -> dict | None:
+    """改工单状态。只允许三个值，避免工作台里出现"已解决但拼错"的状态。"""
+    allowed = {"open", "processing", "resolved"}
+    if new_status not in allowed:
+        raise ValueError(f"status 只能是 {allowed}")
+
+    conn = sqlite3.connect(settings.db_path)
+    conn.row_factory = sqlite3.Row
+    try:
+        cur = conn.execute(
+            "UPDATE tickets SET status = ? WHERE ticket_id = ?", (new_status, ticket_id)
+        )
+        conn.commit()
+        if cur.rowcount == 0:
+            return None
+        row = conn.execute("SELECT * FROM tickets WHERE ticket_id = ?", (ticket_id,)).fetchone()
+    finally:
+        conn.close()
+    return dict(row) if row else None

@@ -94,22 +94,30 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
     escalation = escalate.check(user_msg, intent, history=history)
     if escalation.should:
         turn = (len(history) if history else 0) // 2 + 1
-        tickets.create_handoff_ticket(
+        ticket_id = tickets.create_handoff_ticket(
             session_id=session_id,
             reason=escalation.reason,
             summary=f"{escalation.detail}｜用户说：{user_msg[:200]}",
             turn=turn,
         )
+        # 话术要给出"预期"和"退路"，否则用户只能干等——那比不转更糟。
+        # 三件事必须说清：①已受理（有工单号）②多久有人回 ③等待期间能自己做什么
         replies = {
-            "E1": "我这边没能准确理解您的问题，已为您转接人工客服。",
-            "E2": "好的，正在为您转接人工客服。",
-            "E3": "这笔涉及金额较大，需要人工核实后处理，已为您登记。",
-            "E4": "这个问题我这边没能解决，已为您转接人工同事。",
-            "E5": "已经记录您的情况，专员会尽快与您联系。",
+            "E1": "我这边没能准确理解您的意思，已为您转接人工客服",
+            "E2": "好的，已为您转接人工客服",
+            "E3": "这笔涉及金额较大，需要人工核实后处理，已为您登记",
+            "E4": "这个问题我这边没能解决，已为您转接人工同事",
+            "E5": "已经记录您的情况，专员会尽快与您联系",
         }
+        head = replies.get(escalation.reason, "已为您转接人工客服")
+        reply_text = (
+            f"{head}（工单 {ticket_id}）。"
+            "客服工作时间 9:00–18:00，一般 30 分钟内跟进。"
+            "等待期间可以直接告诉我订单号，我先帮您查状态和物流，能自助解决的不用等。"
+        )
         return AgentResult(
             session_id=session_id,
-            reply=replies.get(escalation.reason, "已为您转接人工客服。"),
+            reply=reply_text,
             intent=intent,
             escalated=True,
             usage={"escalation": {"reason": escalation.reason, "detail": escalation.detail}},

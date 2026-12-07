@@ -12,6 +12,7 @@ import sqlite3
 from fastapi import APIRouter, HTTPException, status
 
 from app.config import settings
+from app.core import tickets as tickets_store
 
 router = APIRouter(tags=["admin"])
 
@@ -51,3 +52,33 @@ async def run_eval() -> dict:
         status_code=status.HTTP_501_NOT_IMPLEMENTED,
         detail="评测未实现：Day8 做 eval/run_eval.py，先有 80 条评测集再谈指标",
     )
+
+
+@router.get("/api/admin/tickets")
+async def list_tickets(
+    status: str = "",
+    include_eval: bool = False,
+    limit: int = 50,
+) -> dict:
+    """客服工单队列。
+
+    include_eval=False（默认）只返回真实会话的工单——
+    评测流量有上百条，混在一起会让队列看起来像没人管的垃圾场。
+    """
+    rows = tickets_store.list_tickets(
+        status_filter=status or None, include_eval=include_eval, limit=limit
+    )
+    return {"count": len(rows), "tickets": rows}
+
+
+@router.post("/api/admin/tickets/{ticket_id}/status")
+async def set_ticket_status(ticket_id: str, payload: dict) -> dict:
+    """改工单状态：open → processing → resolved。"""
+    new_status = (payload or {}).get("status", "")
+    try:
+        updated = tickets_store.update_ticket_status(ticket_id, new_status)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if updated is None:
+        raise HTTPException(status_code=404, detail=f"工单不存在：{ticket_id}")
+    return {"ok": True, "ticket": updated}
