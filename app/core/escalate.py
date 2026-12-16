@@ -24,6 +24,13 @@ from app.config import settings
 _AMOUNT_RE = re.compile(r"(\d{2,6}(?:,\d{3})*|\d{3,6})\s*(?:元|块)")
 
 # E5：法务/舆情风险词
+# 短确认/短否定词：脱离上文无法分类，但不代表"无法理解"
+_CONFIRM_WORDS = {
+    "可以", "可以啊", "好的", "好啊", "好", "行", "行吧", "嗯", "嗯嗯",
+    "对", "对的", "是", "是的", "要", "需要", "不用", "算了", "不行", "不可以",
+    "ok", "OK", "好嘞", "麻烦你了", "谢谢",
+}
+
 SENSITIVE_WORDS = (
     "起诉", "律师", "法院", "工商", "12315", "消费者协会", "曝光",
     "媒体", "记者", "差评", "举报", "报警", "赔偿损失",
@@ -82,10 +89,16 @@ def check(
     if hit:
         return Escalation(True, "E5", f"涉及风险词：{'、'.join(hit[:3])}")
 
+    # 短确认回复（"可以""好的""嗯"）：单独看无法分类，但它的意思在上一轮问句里。
+    # 实测："可以" 被分成 handoff 0.35 → 命中 E2 → 直接转人工。
+    # 放在 E2 之前，因为这个低置信的 handoff 根本不构成"明确要求人工"。
+    if len(message.strip()) <= 4 and message.strip() in _CONFIRM_WORDS and history:
+        return Escalation(False)
+
     # E2 用户明确要求升级：说了"人工"，或说了"投诉"
     # 「投诉」算明确要求：用户说出"我要投诉"时，他要的是有人接手，不是一个更详细的答案。
     # 注意：隐式不满（"等了一周了"）不算——那类先安抚，见决定2。
-    if label == "handoff":
+    if label == "handoff" and confidence >= settings.handoff_confidence_threshold:
         return Escalation(True, "E2", "用户明确要求人工")
     if "投诉" in message:
         return Escalation(True, "E2", "用户明确表示投诉，需人工接手")

@@ -107,3 +107,26 @@ async def test_没有实体时仍走模型():
 
     r = await classify("这个耳机多少钱")
     assert r.label == "chitchat"
+
+
+def test_短确认回复不触发E1():
+    """'可以'单独看无法分类（handoff 0.35），但它是在回答上一轮的问句。
+
+    有上文时不该因为低置信就转人工——那会把"可以/好的/嗯"这种最高频回复全推进人工队列。
+    """
+    from app.core.escalate import check as esc
+
+    hist = [
+        {"role": "user", "content": "SO20261102011 现在什么状态"},
+        {"role": "assistant", "content": "需要我再帮您查物流详情吗？"},
+    ]
+    r = esc("可以", NS(label="handoff", confidence=0.35), history=hist)
+    assert r.should is False
+
+
+def test_没有上文的短确认仍然转人工():
+    """第一句话就是'可以'——真的没法理解，该转。"""
+    from app.core.escalate import check as esc
+
+    r = esc("可以", NS(label="handoff", confidence=0.35), history=[])
+    assert r.should is True and r.reason == "E1"

@@ -129,13 +129,14 @@ async def classify(message: str, history: list[dict] | None = None) -> Intent:
     if any(r.search(message) for r in _RULE_ENTITY):
         return Intent(label="order_query", confidence=0.95)
 
-    # ② 调模型
-    resp = await chat(
-        [
-            {"role": "system", "content": PROMPTS["intent_classify"]},
-            {"role": "user", "content": message},
-        ]
-    )
+    # ② 调模型。把最近两轮带进去：
+    #    "可以" / "好的" / "那第二个呢" 这类短回复脱离上文根本无法分类
+    #    （模型只能给出 0.35 的 handoff，然后触发 E1 转人工——实测踩过）。
+    msgs: list[dict] = [{"role": "system", "content": PROMPTS["intent_classify"]}]
+    if history:
+        msgs.extend(history[-2:])
+    msgs.append({"role": "user", "content": message})
+    resp = await chat(msgs)
 
     # ③ 解析（容错都在 _parse 里）
     return _parse(resp.content)

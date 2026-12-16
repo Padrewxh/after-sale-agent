@@ -87,7 +87,7 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
     started = time.perf_counter()
 
     # ① 先分类：低置信度或明确要人工 → 不进入工具循环，直接转人工
-    intent: Intent = await classify(user_msg)
+    intent: Intent = await classify(user_msg, history=history)
 
     # ①' 五条件转人工判定（E1–E5，见 core/escalate.py）
     # 放在分类之后、工具循环之前：能省掉整轮工具调用，也能保证"该转的不会漏"
