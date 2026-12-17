@@ -2,6 +2,8 @@
 
 **在线演示**：https://after-sale-agent-wxh.streamlit.app
 
+![界面截图](docs/screenshot.png)
+
 面向电商售后场景的对话 Agent：意图分类 → 工具调用（订单/物流/政策检索）→ 带引用的回答 → 转人工兜底。
 **不用 LangChain / LangGraph，ReAct 循环手写**，以便控制每一步的终止条件与 trace。
 
@@ -39,7 +41,9 @@ uvicorn app.main:app --reload                            # 终端 1
 界面里每条回答下面有一行小字：`intent=policy_qa (0.92) ｜ 工具=search_policy ｜ 3821ms ｜ ¥0.00560`。
 展开还能看到每次工具调用的参数、是否成功、耗时——**这是"系统真的在跑"最直接的证据**。
 
-> 截图放 `docs/screenshot.png`（待补）
+> 上图即 `docs/screenshot.png`：两轮对话。第 1 轮 `order_query (0.95) → search_order`；
+> 第 2 轮用户只回「可以」，置信度 0.48 但**没有**被误转人工——上下文承接后调 `get_logistics` 答出物流轨迹。
+> 每轮下方的小字是意图 / 工具 / 耗时 / 成本。
 
 ---
 
