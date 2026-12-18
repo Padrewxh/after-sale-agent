@@ -1,6 +1,6 @@
-"""FastAPI 入口：中间件（request_id / 计时）、路由注册。
+"""FastAPI 入口：中间件（request_id / 计时 / UTF-8 响应）、路由注册、启动引导。
 
-Day1 目标：uvicorn 能起来，GET /healthz 返回 ok。
+启动时 _bootstrap 会在数据库或索引缺失时自动建库灌数、重建索引（云端临时磁盘重启后靠它）。
 """
 
 from __future__ import annotations

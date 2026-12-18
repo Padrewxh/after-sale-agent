@@ -67,7 +67,6 @@ class LLMClient:
         # 所以"给大一点会更贵"是误解，成本由实际输出决定。
         # 截断是正确性 bug，成本只是钱：宁可多花 0.001 元，也别让评测里出现答非所问。
         # 实测单轮最长 509（含 409 思考 token），留 2 倍余量应对接记忆后的多轮。
-#01
         max_tokens = 1024
 
         payload: dict[str, Any] = {
@@ -90,31 +89,9 @@ class LLMClient:
         resp: httpx.Response | None = None
         last_error: Exception | None = None
 
-        # ══════════ 重试循环：这段由你写（5 步）══════════════════
-        # 已给：循环次数 max_attempts、记录变量 resp / last_error、结尾的 for-else 兜底。
-        # 要写：循环体内部。按下面 5 步填，写完把 raise NotImplementedError 删掉。
-        #
-        # 第 1 步｜发请求
-        #   async with httpx.AsyncClient(timeout=timeout) as client:
-        #       resp = await client.post(self.url, headers=headers, json=payload)
-        #
-        # 第 2 步｜把"网络层异常"和"HTTP 状态码"分开处理
-        #   网络异常（超时、连不上）不会给你状态码，它会抛异常，必须用 try/except 抓住。
-        #   抓住之后：把异常存进 last_error，然后继续下一轮（这类错误值得重试）。
-        #
-        # 第 3 步｜拿到响应后分三种
-        #   200        → break，跳出循环去解析
-        #   429 / 5xx  → 可重试：存 last_error，继续下一轮
-        #   其他 4xx   → 立刻 raise（想清楚：为什么它不该重试？重试能修好它吗？）
-        #
-        # 第 4 步｜该重试时等多久
-        #   要求：第 1 次重试等 1 秒，第 2 次等 2 秒。
-        #   提示：await asyncio.sleep(...)，用 attempt 算出秒数（2 的多少次方）。
-        #   想清楚：为什么不是每次都等 1 秒？
-        #
-        # 第 5 步｜别忘了它是"最后一次尝试"
-        #   最后一次失败时不该再 sleep（等完也没下一次了），直接让循环结束，
-        #   由下面的 for-else 统一抛错。
+        # 重试策略：网络异常（超时/连不上）、429、5xx 才重试，退避 1s、2s；
+        # 其他 4xx（如 401 密钥错）立即抛——重试也修不好，白等 3 秒；
+        # 最后一次失败不再 sleep，由 for-else 统一抛错。
         for attempt in range(1, max_attempts + 1):
             try:
                 async with httpx.AsyncClient(timeout=timeout) as client:
@@ -148,7 +125,6 @@ class LLMClient:
 
         latency_ms = (time.perf_counter() - started) * 1000
         data = resp.json()
-#02
         # ── 解析 ──────────────────────────────────────────────
         # 三个 or 兜底分别防三件事：
         #   choices 为空（被内容过滤/服务端异常）→ 别让 [0] 抛 IndexError
@@ -159,7 +135,6 @@ class LLMClient:
         tool_calls = message.get("tool_calls") or []
         # 推理型模型会返回这个字段；多轮工具调用时必须原样回传，否则接口报 400
         reasoning_content = message.get("reasoning_content") or ""
-#03
         # ── 计量与成本 ────────────────────────────────────────
         # 单价是"元/千 token"，所以除以 1000；按百万算会差 1000 倍。
         # completion_tokens 已包含推理模型的思考 token，所以思考是按输出价付钱的。
@@ -182,7 +157,6 @@ class LLMClient:
             attempts=attempt,
             raw=data,
         )
-#04
         # ── 一条日志回答三个问题 ──────────────────────────────
         # 花多少（cost）、多快（latency）、有没有重试（attempts）。
         # 用 %s 占位符而不是 f-string：日志级别没开时不会做字符串拼接。

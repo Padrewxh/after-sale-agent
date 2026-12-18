@@ -1,20 +1,13 @@
-"""Agent 主循环（ReAct）——全项目最重要的 150 行。
+"""Agent 主循环（ReAct）：意图分类 → 五条件转人工 → 工具循环 → 引用校验。
 
-签名约定（技术方案 §2 模块 #5、§5）：
-    async def run(session_id, user_msg) -> AgentResult
-
-验收标准：
+约定：
 - 最多 settings.max_steps(6) 步
-- 步数超限 -> 带已有信息生成答案，并标记 incomplete=True
+- 步数超限 → 带已有信息作答并标记 incomplete=True
 - 每一步都写 trace（工具名、参数、观察、异常、耗时）
-- 工具失败 -> 注入提示让模型换策略，禁止重复同一调用
-- 命中 escalate_to_human -> 立即返回 escalated=True
+- 工具失败 → 把错误作为 tool 消息回灌，让模型换策略
+- 命中转人工 → 立即返回 escalated=True
 
-═══ 分工：循环骨架我写好了，三处判断留给你 ═══
-【填空 1】工具结果怎么回灌给模型（Function Calling 的核心）
-【填空 2】什么条件下收口结束
-【填空 3】步数用完了怎么办（最容易做错的一处）
-背景知识：OpenAI function calling 的消息流是
+Function calling 的消息流：
     user → assistant(带 tool_calls) → tool(带 tool_call_id) → assistant(最终答案)
 漏掉中间任何一环，模型都会认为"我还没拿到工具结果"，然后重复调用同一个工具。
 """
@@ -201,16 +194,9 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
                         }
                     )
 
-            # ══════════════════════════════════════════════════════
-            # 【填空 1】把工具结果回灌给模型
-            # 要求：追加一条 role="tool" 的消息，包含
-            #   - tool_call_id：必须等于 call["id"]，模型靠它把结果和请求对上
-            #   - content：字符串（不能直接塞 dict）
-            #     建议塞 result["brief"]，因为它是给人/模型读的摘要；
-            #     需要完整数据时再 json.dumps(result["data"])
-            # 想清楚：如果只塞 data 不塞 error，模型怎么知道刚才失败了？
-            # ══════════════════════════════════════════════════════
-            # 成功：给模型读摘要；失败：明确告诉它失败原因和下一步该干什么
+            # 把工具结果回灌给模型：tool 消息的 tool_call_id 必须等于 call["id"]，
+            # 模型靠它把结果和请求对上；content 必须是字符串。
+            # 成功给摘要 brief；失败必须把原因和下一步动作告诉它，否则模型不知道刚失败了。
             if result.get("ok"):
                 tool_content = result.get("brief") or "调用成功，但没有返回内容"
             else:
@@ -239,24 +225,12 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
             logger.info("agent step=%d tool=%s ok=%s %.0fms", step, name, result.get("ok"), call_ms)
             continue
 
-        # ══════════════════════════════════════════════════════════
-        # 【填空 2】收口条件
-        # 提示：走到这里说明模型这次没要求调工具 —— 那它的 content 是什么？
-        # 要做的：把 resp.content 存进 reply，然后跳出循环。
-        # 想清楚：如果 content 是空字符串（模型什么都没说），要不要当成功？
-        # ══════════════════════════════════════════════════════════
-        # 走到这里说明模型没要求调工具 —— content 就是最终答案
+        # 没要求调工具 → content 即最终答案；为空则由下面 if not reply 走降级收尾
         reply = (resp.content or "").strip()
         break
 
-    # ══════════════════════════════════════════════════════════════
-    # 【填空 3】步数用完了还没收口
-    # 这是最容易做错的一处。三种做法，选一个并说明理由：
-    #   a) reply = "抱歉，我暂时无法处理" —— 最省事，也最没用
-    #   b) 把 steps 里已经查到的东西拼成回答 + "这个问题需要人工进一步处理"
-    #   c) 再调一次模型，不给 tools，强制它总结
-    # 提示：用户已经等了几十秒，你手里可能已经有物流信息了，别把它扔掉。
-    # ══════════════════════════════════════════════════════════════
+    # 步数用完或模型没给 content：不报错，把已查到的信息拼成回答并标 incomplete。
+    # 用户已经等了几十秒，手里可能已经有物流信息，别让这些白查。
     if not reply:
         incomplete = True
         found = [s for s in steps if s.error is None and s.observation]
@@ -268,7 +242,6 @@ async def run(session_id: str, user_msg: str, history: list[dict] | None = None)
             )
         else:
             reply = "这个我暂时没能查到原因，已经为您登记，请稍等人工客服跟进。"
-               # ← 写你的
 
     # ── 引用校验（幻觉治理的第一道闸门）──────────────────────
     # 只在"回答里真的引用了知识库"时才有意义；纯订单查询没有引用是正常的。

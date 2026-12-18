@@ -1,12 +1,10 @@
 """对外对话接口。
 
-对应技术方案 §3.1：
+路由：
   POST /api/chat            同步返回
-  POST /api/chat/stream     SSE 流式（token / tool_call / tool_result / citation / done / error）
+  POST /api/chat/stream     SSE 流式（未实现，501）
   GET  /api/session/{id}    取会话历史
-  POST /api/feedback        点赞点踩 -> 落 badcase 池
-
-Day1 全部返回 501。请求/响应模型先定下来，契约比实现先冻结。
+  POST /api/feedback        点赞点踩：-1 自动进 badcase 池
 """
 
 from __future__ import annotations
@@ -77,7 +75,7 @@ class FeedbackRequest(BaseModel):
     rating: Literal[1, -1]
     comment: str | None = None
 
-#1
+
 @router.post("/chat", response_model=ChatResponse)
 async def chat(req: ChatRequest, request: Request) -> ChatResponse:
     request_id = getattr(request.state, "request_id", "req_unknown")
@@ -142,7 +140,7 @@ async def chat(req: ChatRequest, request: Request) -> ChatResponse:
 async def chat_stream(req: ChatRequest) -> None:
     raise HTTPException(
         status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="未实现：Day6 做 SSE，先打通同步链路再谈流式",
+        detail="未实现：SSE 流式（当前只有同步 /api/chat；等待时间主要在工具调用，优先级排后）",
     )
 
 

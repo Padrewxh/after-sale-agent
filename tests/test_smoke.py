@@ -1,10 +1,9 @@
-"""Day1 冒烟测试：服务能起、健康检查通、未实现的接口明确返回 501。
+"""冒烟测试：健康检查、中间件、请求校验、会话回放、工单队列过滤。
 
 跑法：
-    .venv\\Scripts\\python -m pytest -q
+    .venv/Scripts/python -m pytest -q
 
-注意：这里测的是「骨架没坏」，不是业务正确性。
-工具参数校验 / 循环终止 / 转人工触发这三类测试，等对应模块实现后再写。
+这里测的是接口契约与模块行为，不调真实模型（联网类测试在 test_llm_client.py）。
 """
 
 from __future__ import annotations

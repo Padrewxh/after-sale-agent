@@ -1,8 +1,10 @@
-"""管理接口：健康检查、评测触发。
+"""管理接口：健康检查、客服工单队列与状态流转。
 
-对应技术方案 §3.1：
-  GET  /api/healthz          存活 + 依赖检查
-  POST /api/admin/eval/run   跑评测（Day8 实现）
+路由：
+  GET  /healthz                       存活 + 依赖检查
+  GET  /api/admin/tickets             工单队列（默认过滤评测流量）
+  POST /api/admin/tickets/{id}/status 工单状态流转：open / processing / resolved
+  POST /api/admin/eval/run            在线评测触发（未实现：评测由 eval/run_eval.py 离线执行）
 """
 
 from __future__ import annotations
@@ -33,7 +35,7 @@ def _check_db() -> str:
 @router.get("/healthz")
 @router.get("/api/healthz")
 async def healthz() -> dict:
-    """同时挂根路径和 /api 路径，方便 TODAY.md 里直接访问 /healthz。"""
+    """同时挂根路径和 /api 路径，方便直接访问 /healthz。"""
     return {
         "ok": True,
         "service": settings.app_name,
@@ -41,7 +43,7 @@ async def healthz() -> dict:
         "deps": {
             "db": _check_db(),
             "llm": "configured" if settings.llm_api_key else "not_configured",
-            "qdrant": "not_configured",  # Day5 接入向量库后再探测
+            "qdrant": "not_configured",  # 未接向量库：40 篇文档用 BM25 就够
         },
     }
 
@@ -50,7 +52,7 @@ async def healthz() -> dict:
 async def run_eval() -> dict:
     raise HTTPException(
         status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="评测未实现：Day8 做 eval/run_eval.py，先有 80 条评测集再谈指标",
+        detail="在线评测未实现：评测由 eval/run_eval.py 离线执行，口径见 eval/README.md",
     )
 
 

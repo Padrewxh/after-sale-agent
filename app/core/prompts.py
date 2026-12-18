@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-# ══════════════════════════════════════════════════════════════
+# ----------------------------------------------------------------
 # intent_classify  →  core/router.py::classify()
 # 输出：一行 JSON {"label": ..., "confidence": ..., "slots": {...}}
 # 设计要点（面试会被问）：
@@ -20,7 +20,7 @@ from __future__ import annotations
 #   4. 极短句（"不行""退了"）要求 confidence ≤ 0.5：
 #      这是「元规则」——教模型评估自己的确定性，比教它分类更难。
 #      例子故意用"不行"而不是测试集里的"退了"，否则测的是记忆力不是泛化。
-# ══════════════════════════════════════════════════════════════
+# ----------------------------------------------------------------
 INTENT_CLASSIFY = """你是电商售后客服系统的意图分类器。唯一任务：把用户的话分到下面 6 类之一。
 
 # 任务边界
@@ -94,9 +94,5 @@ INTENT_CLASSIFY = """你是电商售后客服系统的意图分类器。唯一�
 
 
 PROMPTS: dict[str, str] = {
-    "intent_classify": INTENT_CLASSIFY,   # core/router.py  Day2
-    # "agent_system": "...",              # core/agent.py   Day2
-    # "memory_summary": "...",            # core/memory.py  Day3
-    # "answer_with_citation": "...",      # core/agent.py   Day4
-    # "citation_judge": "...",            # core/guard.py   Day4
+    "intent_classify": INTENT_CLASSIFY,   # 用在 core/router.py::classify()
 }

@@ -1,9 +1,8 @@
-"""LLM 客户端的验收测试（跑一次真请求，约几厘钱）。
+"""LLM 客户端验收测试（跑一次真请求，约几厘钱）。
 
 跑法：
     .venv/Scripts/python -m pytest tests/test_llm_client.py -q
-
-它现在是红的（NotImplementedError），你写完 chat() 之后变绿——这就是"红→绿"。
+需要 .env 里有真实 LLM_API_KEY，否则整个文件 skip。
 """
 
 from __future__ import annotations

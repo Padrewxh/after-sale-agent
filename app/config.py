@@ -1,7 +1,6 @@
-"""集中配置：环境变量、模型、预算参数。
+"""集中配置：环境变量、模型、预算与策略参数。
 
-原则：任何「魔法数字」都放这里，不要散落在业务代码里。
-Day2 之后调参，改 .env 即可，不用改代码。
+原则：任何「魔法数字」都放这里，不要散落在业务代码里；调参改 .env 即可，不用改代码。
 """
 
 from __future__ import annotations
@@ -43,7 +42,7 @@ class Settings(BaseSettings):
     llm_price_in_per_1k: float = 0.002     # 高峰未命中输入：2 元/百万
     llm_price_out_per_1k: float = 0.008    # 高峰输出：8 元/百万
 
-    # ---- 策略参数：都是设计阶段的假设值，Day2 起用真实数据校准 ----
+    # ---- 策略参数：默认值来自设计阶段的假设，部分已用评测集校准（见 eval/README.md） ----
     max_steps: int = 6                     # Agent 单轮最多几步
     context_budget_tokens: int = 6000      # 超了触发记忆摘要
     handoff_confidence_threshold: float = 0.6   # 低于此置信度走转人工确认
